@@ -154,6 +154,8 @@ Removed legacy `localai-home` and the five packages identified in the original D
 
 Next gate is the owner-coordinated reboot and independent post-boot checks. Then qualify installer and runtime egress restrictions and filesystem observation, including evidence of the required positive and negative probes, before owner preflight.
 
+The legacy Ollama, Open WebUI and LangGraph unit start paths all resolved into the retained loopback. Moved their disabled unit files and user drop-ins out of the active systemd search paths into the existing private retirement directory and reloaded both managers. All three legacy units now report `LoadState=not-found`. The R1 ports remain clear. Existing RP-11 records and the backing image remain in place. No pre-install reboot has been initiated.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
