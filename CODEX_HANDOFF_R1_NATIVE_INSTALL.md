@@ -126,6 +126,15 @@ The owner reported that a separate Codex command context returned `NoNewPrivs: 1
 
 The owner subsequently supplied a native `cat` terminal result with `NoNewPrivs: 0`, root-owned sudo configuration and successful `sudo -l`. Codex repeated the probes in this desktop chat and confirmed it runs as `cat` with root-owned sudo configuration, but its process still has `NoNewPrivs: 1` and `sudo -l` exits 1. Native operator sudo is established by the owner transcript. Privileged execution from a new native Codex CLI session remains to be demonstrated.
 
+### Native preparation resumed
+
+**December 3, 2026 · Read-only checkpoint · Owner preflight on hold.**
+
+- **E01 — privilege check passed.** In the active Codex session, `sudo -n id` returned UID 0. Direct traversal of the development checkout is available.
+- **E02 — inventory progressed, relocation blocked pending destination.** GitHub main is `950200ea595b2794e2c22a9eb8ba4120ea20bab4`. The loop-backed checkout is at `184724d0337e0536d02f78590c375286b547be22`; its status including ignored files is clean, the stash list is empty, and `git fsck --full` returned successfully. Local branch tips include commits distinct from current GitHub branch tips. A linked native worktree uses the loop-backed Git directory and contains two modified tracked files and one untracked file. Preserve all refs, both working states, and worktree metadata, then verify the relink on the owner-selected native destination before retiring the loop.
+- **E04 — retirement blocked.** Existing RP-11 backup and restore manifests were located outside the loop. The loop also contains checkpoint and packaging trees whose preservation requirements need reconciliation before deletion. The Local AI loop was distinguished from two unrelated loop devices. No teardown or new G1 backup was performed.
+- **E05 — capacity observation.** Native root is NVMe ext4 with approximately 57 GiB free at inventory time. This is a point-in-time capacity observation. The application destination and combined installation and evidence budget remain to be qualified.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
