@@ -2,7 +2,7 @@
 
 **Revision 1.1 — December 3, 2026 · Original prepared December 2, 2026 · Candidate `localai-home 0.1.0~r1.12` · HP Laptop 17t-cn300**
 
-The owner will run the original Release 1 installer and perform the interactive checks. Codex will prepare the HP, retire G1 without creating a new backup, verify native ext4 storage, enforce offline operation for R1 from outside the release, and collect independent evidence while remaining connected. Start with a read-only inventory. This handoff records the plan. Installation, recovery, and formal FAT remain open.
+The owner will run the original Release 1 installer and perform the interactive checks. Codex will prepare the HP, retire G1 without creating a new backup, verify native ext4 storage, enforce offline operation for R1 from outside the release, and collect independent evidence while remaining connected. Start with a read-only inventory. Sections 1–7 describe the planned work. Section 8 records execution and current gate status. Installation, recovery, and formal FAT remain open.
 
 ## Sources and controlling decisions
 
@@ -24,7 +24,7 @@ Repository: [joeblow42/Local-Linux-AI-Orchestration](https://github.com/joeblow4
 - [Owner-approved 42-increment planning dispositions](verification/local_ai/20261116/OWNER_APPROVAL_R1_42_INCREMENT_DISPOSITIONS_AND_EARLY_INSTALL_SEQUENCE_20261119.md), decision LAI-OD-20261119-08: planning direction only, not acceptance or permission to delete essential outcomes.
 - [Installation notes](docs/package/INSTALLATION_NOTES.md).
 - [RP-14 FAT gate and candidate engineering evidence trace](verification/local_ai/20261116/RP14_G1_REHEARSAL_AND_FAT_GATE_20261121.md): 104/17/15 release allocation, 19 interface identities, 26 original oracle identities; all R1 rows pending FAT acceptance at that recorded checkpoint. Exact G-R wording, G-A interfaces and acceptance criteria were pending controlled review there; reconcile their latest authority before claiming acceptance.
-- Installer and acceptance roadmap `RELEASE_1_INSTALLER_ROADMAP.md` and RP-11 backup/restore tools: named in earlier handoff, exact current repository locations not verified (root roadmap returned 404; code search returned no hits). Locate via local Git tree/history and applicable RP records, record paths and commit IDs below. Do not invent missing criteria or assume prior G1 restore proves R1 restore.
+- The pinned execution baseline `950200ea595b2794e2c22a9eb8ba4120ea20bab4` contains the [installer and acceptance roadmap](docs/package/RELEASE_1_INSTALLER_ROADMAP.md), the RP-11 [backup tool](dependencies/scripts/rp11_backup.py), [restore-startup tool](dependencies/scripts/rp11_restore_startup.py), and [historical G1 recovery evidence](verification/local_ai/20261116/RP11_G1_BACKUP_RESTORE_EVIDENCE_20261120.md). Confirm the tools cover the installed R1 layout before taking an R1 backup. See E15 and E16.
 
 The earlier handoff identified a checkout at `/mnt/local-ai-storage/development/source/Local-Linux-AI-Orchestration`; this is inside the retirement boundary. Before stopping or deleting loopback storage, inspect Git status (including untracked/ignored engineering work), branches, remotes, local and remote heads, unpushed commits, worktrees, stashes, LFS or submodule state as applicable. Relocate the complete development checkout and necessary engineering records to native ext4 (owner-selected path; `~/Documents/github/Local-Linux-AI-Orchestration` is a proposed location only). Verify object integrity, refs, working-tree state, and preserved local changes against the source; verify remote reachability. Do not push unrelated uncommitted changes or secrets. Record both locations and verification. This is preservation of engineering work, not creation of a G1 runtime backup. Do not retire the backing image until all protected source, artifacts and existing backups have been accounted for.
 
@@ -88,27 +88,33 @@ Index the private evidence by phase and list the artifact hashes, host and boot 
 
 ## 8. Execution record — fill placeholders with evidence, not assumptions
 
-All entries below are PENDING unless explicitly stated; use run ID, timestamps, evidence path/digest and pass/fail/blocked/pending for each. `Data unavailable` is acceptable with a reason and next action. The historical values are leads, not live observations.
+### Kickoff checkpoint
+
+**Run** `R1-NATIVE-20261203` · **Observed** December 3, 2026, approximately 15:00 MST (UTC−07:00) · **Actor** Codex · **Gate** BLOCKED before retirement and owner preflight.
+
+The scoped probes below ran on the target over the existing Codex connection. The Codex process reports `NoNewPrivs=1` and zero effective capabilities. A read-only `sudo -n -l` probe returned that the flag prevents elevation. Access to the earlier handoff’s loop-backed development checkout returned permission denied. Resume from an authorized native-host execution session with scoped administrative access and read access to the earlier checkout and protected recovery inventory. Finish the read-only inventory and dependency reconciliation before any teardown. This checkpoint authorizes no package removal or mount change.
+
+The package document and checklist under `docs/package/` reflect the earlier plan, including an older recovery-source direction in checklist step 6.06. This root document controls. Use a verified backup of the installed R1 article as the R1 restore source and preserve existing G1 backups.
 
 | Record | Required value / placeholder | Source and population phase |
 | --- | --- | --- |
-| E01 | HP identity, active OS/kernel/architecture, root source, operator/session, boot ID: PENDING | Read-only host inventory, before retirement |
-| E02 | Git remote/main/local heads, branches, local changes, worktrees/stashes, old/new checkout path, integrity and preservation evidence: PENDING | Git inventory and relocation before loop deletion |
-| E03 | Verified ISO identity/hash, package inventory, G1-only closure, shared dependencies, cache exclusions and missing-dependency exposure: PENDING | ISO and dpkg/APT records; preparation |
-| E04 | Existing protected backup locations and access checks; no new G1 backup; exact retired units/packages/containers/paths and loop image identity: PENDING | Retirement inventory and removal evidence |
-| E05 | Native ext4 device UUID, mount path, bytes/inodes for root, Docker, staging, app and evidence; peak use: PENDING | findmnt/lsblk/df and run measurements |
-| E06 | Pre-install reboot, old/new boot IDs, mount and service checks, unrelated application smoke checks: PENDING | Owner-coordinated reboot, before preflight |
-| E07 | Candidate directory, actual SHA256SUMS identity, three sizes/hashes before and after: PENDING | Original media; preflight and closeout |
-| E08 | Kernel/cgroup/firewall capability, effective isolation rules, process and container membership, IPv4/IPv6 TCP/UDP/DNS and proxy probes, Codex connectivity, rollback procedure: PENDING | External policy setup, positive/negative probes, runtime and reboot |
-| E09 | Evidence directory, observer version/config, path/mount coverage, synthetic event results, lost events and gaps, baseline/diff and attribution: PENDING | External monitoring before preflight through closeout |
+| E01 | **BLOCKED (partial inventory).** DMI reports HP Laptop 17t-cn300, kernel 6.2.0-26-generic on x86_64. OS metadata reports Ubuntu 22.04 LTS and dpkg lists Bodhi packages. Exact Bodhi image identity, owner session and full privileged inventory remain open. See kickoff privilege probe. | Read-only host inventory, before retirement |
+| E02 | **BLOCKED (partial inventory).** Remote HEAD matched the pinned revision. A separate readable checkout under the owner’s home was at `e256382250ee040bc8b36782c874ccf2b3e5ac43`; its status produced no tracked, untracked or ignored changes. Inventory and preserve the inaccessible loop-backed checkout before retirement. The documentation checkpoint uses a separate clone. | Git inventory and relocation before loop deletion |
+| E03 | **BLOCKED (partial reconciliation).** dpkg reports `localai-home 0.1.0~g1.5`, `docker.io 29.1.3-0ubuntu3~22.04.2`, `containerd 2.2.1-0ubuntu1~22.04.2` and `runc 1.3.4-0ubuntu1~22.04.1`. The first two are manually marked. An unprivileged `apt-get -s remove localai-home` proposed one removal and reported two unrelated kernel header packages as auto-removable. This simulation covers only the project package. Confirm the verified ISO inventory, package consumer and cache provenance, and full dependency closure before any removal. The R1 deb declares Python ≥3.10 and tar. Review the bundled APT closure separately. | ISO and dpkg/APT records; preparation |
+| E04 | **BLOCKED.** Protected backup and loop backing-file inventory require access. No retirement or new G1 backup occurred. | Retirement inventory and removal evidence |
+| E05 | **BLOCKED (partial inventory).** `findmnt` identified root on an NVMe partition with ext4 and the legacy application mount on a loop device with ext4. `df` reported 61,603,115,008 bytes and 7,065,153 inodes available on root, and 9,027,514,368 bytes and 2,247,674 inodes on the loop mount. Qualify the selected native application path after retirement and account for each installation filesystem. | findmnt/lsblk/df and run measurements |
+| E06 | **PENDING.** Owner-coordinated reboot follows completed retirement and storage preparation. | Owner-coordinated reboot, before preflight |
+| E07 | **PENDING (initial media integrity passed).** The original readable media reside on the root ext4 filesystem. The manifest SHA-256 is `a0e74e79f277ad89711d18cdfcf8d5aa28e4e7180f1c0e132062aa8eb33d69d1`. All three manifest entries match section 2. `stat` matched all three recorded sizes, and `sha256sum -c SHA256SUMS` returned OK for all three files. Repeat in the qualified execution environment and at closeout. | Original media; preflight and closeout |
+| E08 | **BLOCKED.** Scoped host administration and runtime policy verification remain unavailable in this session. No isolation controls or probes have been applied. | External policy setup, positive/negative probes, runtime and reboot |
+| E09 | **BLOCKED.** Host-side observation and synthetic coverage validation require a qualified execution context. | External monitoring before preflight through closeout |
 | E10 | 01-preflight.log/.status, checksum result, OFFLINE_APT_PLAN_OK, exit status: PENDING | Owner preflight |
 | E11 | 02-install.log/.status, 03-diagnostics.log, LOCALAI_RELEASE_READY, exit status, earliest divergence if any: PENDING | Owner apply and diagnostics |
 | E12 | Package/service/container and filesystem delta; source attribution, unresolved events and unexpected egress: PENDING | Independent observer and package logs |
 | E13 | Direct Qwen and delegated three-stage original-chat delivery, actual versions and settings: PENDING | Operator tests and sanitized correlation |
 | E14 | R1 restart/reboot boot IDs, activation, network restrictions and repeated inference: PENDING | Separate post-install reboot evidence |
-| E15 | RP-11 current paths/commit, R1 backup manifest/hash, restore destination, independent restore and functional results: PENDING | Recovery procedure after successful install |
-| E16 | Applicable roadmap location/ref, FAT requirement/oracle matrix, actual test evidence, deviation dispositions, acceptance status: PENDING | Resolve authority before formal FAT; reconcile at closeout |
-| E17 | Sanitized engineering report path, Git commit and verification, remaining blockers/next action: PENDING | GitHub checkpoint at closeout |
+| E15 | **PENDING (repository references resolved).** See the pinned RP-11 tools and historical record in Engineering authority and repository continuity. Installed R1 coverage and an independent restore destination remain to be qualified. | Recovery procedure after successful install |
+| E16 | **PENDING (repository references resolved).** The pinned roadmap and [RP-14 trace](verification/local_ai/20261116/RP14_R1_ENGINEERING_EVIDENCE_TRACE_CANDIDATE_20261121.csv) preserve 104 R1 requirement rows. Use the [26-oracle index](verification/local_ai/20261116/RP04_26_ORACLE_SCOPE_INDEX_CANDIDATE_20261116.csv) to reconcile approved criteria and dispositions. No installed FAT evidence or owner acceptance has been recorded for this run. | Resolve authority before formal FAT; reconcile at closeout |
+| E17 | **PENDING closeout.** This kickoff checkpoint is in the history of the `docs/r1-native-install-execution` branch. Resolve the commit from this file’s branch history. Resume the read-only target inventory when the execution context and source checkout are accessible. | GitHub checkpoint at closeout |
 
 ### Closeout and authority boundaries
 
