@@ -251,6 +251,12 @@ The legacy Ollama, Open WebUI and LangGraph unit start paths all resolved into t
 
 Both PRs include local archive paths, verified transcript hashes, independent evidence pointers, and fix verification criteria. They are open against main.
 
+#### Classic-store owner run passed installation
+
+- **E10 — pass.** The third owner-run preflight passed all original checksums, selected the exact four expected offline packages and exited 0 with `OFFLINE_APT_PLAN_OK`. Starting application storage reported 33,796,837,376 bytes and 6,878,404 inodes free.
+- **E11 — apply pass.** The original installer emitted `LOCALAI_RELEASE_READY` and exited 0 after administrator setup. Docker selected classic `overlay2` and loaded the exact pinned Bifrost image, `sha256:cb9097951aae40c85068d4b595086dc5e67352dc1736395241e1c2d2090926b8`. The owner was asked to capture original diagnostics and functional results before reboot. The APT local-file acquisition notice recorded a fallback to root when its sandbox user could not read the temporary file repository. The package transaction completed.
+- **E08/E12 — observed current runtime.** Docker, containerd and host-network Bifrost were in the restricted system slice. Ollama, WebUI and LangGraph were in the restricted user slice. Bifrost reported `unless-stopped`. All four ports bound IPv4 loopback and answered the independent health requests with HTTP 200. APT/dpkg consistency passed. The minimum sampled free capacity at this review was 22,756,659,200 bytes and 6,786,354 inodes. Audit reported zero loss at the check. Functional chat, recovery, restart and formal FAT remain open.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
