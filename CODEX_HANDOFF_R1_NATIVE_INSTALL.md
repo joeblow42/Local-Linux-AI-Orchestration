@@ -4,6 +4,10 @@
 
 The owner will run the original Release 1 installer and perform the interactive checks. Codex will prepare the HP, retire G1 without creating a new backup, verify native ext4 storage, enforce offline operation for R1 from outside the release, and collect independent evidence while remaining connected. Start with a read-only inventory. Sections 1–7 describe the planned work. Section 8 records execution and current gate status. Installation, recovery, and formal FAT remain open.
 
+## Owner direction on local file access
+
+**December 4, 2026.** The owner states that every computer on this network belongs to them. Files kept on those computers and the owner's network shares require no special file protections. Do not make encryption, private directory modes, or restricted ownership a prerequisite for local work or off-disk backups. The owner wants to discuss and agree on durable rules before codifying any further requirements.
+
 ## Sources and controlling decisions
 
 The three local installation documents used for this handoff are `readme.txt` (operator procedure and log names), `README.md` (candidate entry point, prerequisites, persistence, and partial-state behavior), and `CHATGPT_HANDOFF.txt` (HP target, known rehearsal evidence, and open verification). They are colocated in the private `LocalAI-R1-installer-candidate.B6GZsR` directory. The [Installation preflight plan](chatgpt-conversation://6b10e220-c7a0-83e8-86df-9b2e9337f9e3) and the owner’s current request govern native deployment, G1 retirement, R1 isolation, and live witnessing.
@@ -303,6 +307,13 @@ Both PRs include local archive paths, verified transcript hashes, independent ev
 - **Development cleanup reviewed only.** Eight candidate folders share the two release tar files through hard links. Keep the final `LocalAI-R1-installer-candidate.B6GZsR` for recovery. Its three payload hashes were reverified. Seven superseded folders contain 35 unique small files including older debs, manifests and logs. Retiring those directory entries would reclaim about 348 KiB of allocated file data. A private archive would preserve the distinct development evidence. No folders were moved or deleted. The owner has authorized review only.
 - **Capacity.** The root filesystem showed about 21–22 GiB free at the last inventory. The file manager's approximately 178.6 GiB for the legacy home is an apparent-size total consistent with counting hard links. Actual allocation for that home measured approximately 29.3 GiB. Sparse Ventoy files account for most of the remaining difference. Recheck free bytes and inodes before selecting a backup and restore destination. Preserve the retired Local AI backing image, unrelated loops, existing G1 backups, preserved checkout and local worktree changes.
 - **Resume at E15.** Reconcile the pinned RP-11 tooling with the as-installed R1 names and data layout before using it. The legacy helpers contain G1 paths and container names. Identify an isolated restore destination and validate its capacity. Prepare a new private, verified R1 backup with SQLite-aware handling and restore it independently without disrupting the working deployment. Witness direct and delegated behavior and restart from the restored copy. Do not create another G1 backup, reuse the G1 backup as the R1 restore source, or rerun the original installer on the working deployment. Resolve E16 FAT authority and results and E17 closeout afterward. Report a concrete recovery blocker if no qualified isolated destination is available.
+
+### Active E15 directions
+
+- The owner owns every computer on this network and requires no special file protections for files kept there. Use the owner's off-disk backup share without requiring encryption or mode 0700. Preserve backup integrity and verify restored data. The share passed a disposable write, rename, and read probe. The separate ext4 restore directory passed filesystem checks.
+- Assign the preserved checkpoint directory to `none` and correct `cat` access to `none` directories and files. The checkpoint is currently `root:root` and the existing path also needs ancestor traversal for `none`. The owner can run a privileged command or authorize a privileged execution route. Surface such blockers promptly with the exact scope.
+- The owner requested a separate proposal to retire the root-only Docker deployment and run Docker under the operator account. Keep this migration separate from the E15 rehearsal.
+- Discuss durable local access rules with the owner before committing further policy. E15 remains open pending verified R1 backup, independent restore, direct and delegated chat, and restart.
 
 ### Closeout and authority boundaries
 
