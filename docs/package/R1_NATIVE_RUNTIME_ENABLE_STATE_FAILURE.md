@@ -28,7 +28,7 @@ The table gives owner-authorized local paths. GitHub contains this sanitized rec
 | Evidence | Local path or SHA-256 |
 | --- | --- |
 | Runs and statuses | `/var/log/localair1-evidence/attempt-1-archive/localai-install-logs.QIG981/` |
-| `01-preflight.log` | `7c8c3cc416f280f36961e1fb285255e349cfc793befc2b9ab1ec793640757a06` |
+| `01-preflight.log` | `7c8c3cc416f280f36961e1fb285255e349cfc344befc2b9ab1ec793640757a06` |
 | `02-install.log` | `2757369479bc8bf860dbf607b3016e3c7d8d924bd60b9ba48240f1de56acb8da` |
 | `03-diagnostics.log` | `ee0bd78f57c38a8d19ef4d760ddd537411cae878df4844e6f13241c2e8576f6e` |
 | Independent daemon journal | `/var/log/localair1-evidence/native-run/daemon-only-probe-journal.txt` |
