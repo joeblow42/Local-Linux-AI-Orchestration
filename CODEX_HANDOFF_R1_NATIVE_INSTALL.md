@@ -266,6 +266,10 @@ Both PRs include local archive paths, verified transcript hashes, independent ev
 
 - **E13 — delegated delivery witnessed.** The owner initially saw the task acceptance while inference was still running. Independent read-only checkpoint queries found successful analysis, review and synthesis stages at approximately 26, 43 and 27 seconds respectively. The task reached completed state, recorded delivery on its first attempt, and the owner confirmed the delegated answer returned. No prompt, answer, credential or task identifier is included in this checkpoint. The earlier independent direct Ollama API request succeeded. A separate owner direct WebUI chat result has not been recorded. Restart, reboot, recovery and FAT remain open.
 
+#### Owner direct Qwen check confirmed
+
+- **E13 — functional checks passed on the installed system.** In response to the direct WebUI check, the owner confirmed they had already tested the direct path to Qwen. This supplements the independent direct Ollama API inference and the owner-confirmed delegated return with three completed stages and first-attempt delivery. No prompts, answers, or credentials are recorded. Restart, reboot, recovery, and formal FAT remain open.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
