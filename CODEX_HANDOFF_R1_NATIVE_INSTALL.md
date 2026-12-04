@@ -244,6 +244,13 @@ The legacy Ollama, Open WebUI and LangGraph unit start paths all resolved into t
 - Set the R1-only Docker configuration to disable the containerd snapshotter after validating it with the pinned daemon. The prior configuration is archived. The unchanged image archive was independently proven to resolve the pinned digest using the classic store. Record this host-side compatibility setting as a deployment deviation and verify actual runtime state during apply.
 - The isolated APT simulation again selected the exact expected four packages. The guarded terminal check passed. Fresh audit and storage observers are active with zero losses at readiness. Free native root capacity was 33,826,635,776 bytes and 6,879,198 inodes. The owner may run the original preflight in a new guarded terminal. Apply remains gated on the fresh owner-run result.
 
+#### Failure evidence pull requests
+
+- [PR #6](https://github.com/joeblow42/Local-Linux-AI-Orchestration/pull/6) records the retained daemon enablement failure and guarded startup diagnostic.
+- [PR #7](https://github.com/joeblow42/Local-Linux-AI-Orchestration/pull/7) records the Docker 29 Bifrost image identity failure and isolated classic-store diagnostic.
+
+Both PRs include local archive paths, verified transcript hashes, independent evidence pointers, and fix verification criteria. They are open against main.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
