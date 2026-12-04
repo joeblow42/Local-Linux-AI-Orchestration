@@ -270,6 +270,11 @@ Both PRs include local archive paths, verified transcript hashes, independent ev
 
 - **E13 — functional checks passed on the installed system.** In response to the direct WebUI check, the owner confirmed they had already tested the direct path to Qwen. This supplements the independent direct Ollama API inference and the owner-confirmed delegated return with three completed stages and first-attempt delivery. No prompts, answers, or credentials are recorded. Restart, reboot, recovery, and formal FAT remain open.
 
+#### Controlled service restart witnessed
+
+- **E14 — service restart passed; post-restart owner chat and reboot pending.** With zero active delegated tasks, stopped the three R1 user services, restarted Docker and containerd, and brought the user services back. Bifrost automatically returned under its `unless-stopped` policy with the same container and image identities and a new PID. All three user services had new PIDs. The boot ID stayed the same. Rebound both directions of Ollama's private runner rule to the live service cgroup before testing inference.
+- After restart all six workloads were in their expected restricted slices, all four loopback endpoints returned HTTP 200, and a direct Qwen inference request returned a nonempty answer. A scoped user probe still denied IPv4 and IPv6 non-loopback UDP. Audit reported zero loss and no backlog. Before/after service and firewall snapshots were retained privately. The repeat owner WebUI checks, coordinated boot and policy re-arm, recovery, and formal FAT remain open.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
