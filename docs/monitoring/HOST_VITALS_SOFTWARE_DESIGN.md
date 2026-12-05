@@ -8,11 +8,11 @@ Capture enough evidence to investigate freezes and display corruption during Loc
 
 On December 5 the owner directed that the v3.0 Standard and Guide lead this work until revised. Both references are pinned to Git commit `006138630c20b9ceb6fd20da6b0d0d537ea5ec51`. Apply Standard §18.4 and Guide §§13.2 and 14.3 to keep requirements, design, and verification together in this record. [Governance Standard v3.0](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/006138630c20b9ceb6fd20da6b0d0d537ea5ec51/docs/governance/AI_Assisted_Software_Engineering_Governance_Standard_v3_0_DRAFT.odt) · [Roadmap Guide v3.0](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/006138630c20b9ceb6fd20da6b0d0d537ea5ec51/docs/governance/Software_Development_Roadmap_Planning_and_Execution_Guide_v3_0_DRAFT.odt)
 
-The owner agreed to JSON configuration, separate rotation at each destination, a passive basement receiver, and an optional laptop-sent heartbeat. The outbound log transfer changes the data flow, so apply the Standard's **material-change** controls to that part of the design. Start with a local-only, operator-run increment on Bodhi 7. The material boundary is the first transmission of real logs to the configured basement endpoint. The owner selected `bodhi-basement@basement` and `/mnt/backup` and reported passwordless access through `ssh basement`. Use a disposable receiver to qualify the protocol before sending real logs. LBT integration and R1 FAT remain separate decisions.
+The owner agreed to JSON configuration, separate rotation at each destination, a passive basement receiver, and an optional laptop-sent heartbeat. The outbound log transfer changes the data flow, so apply the Standard's **material-change** controls to that part of the design. Start with a local-only, operator-run increment on Bodhi 7. The material boundary is the first transmission of real logs to the configured basement endpoint. The owner selected `bodhi-basement@basement` and `/mnt/backups` and reported passwordless access through `ssh basement`. Use a disposable receiver to qualify the protocol before sending real logs. LBT integration and R1 FAT remain separate decisions.
 
 ## Requirements and verification
 
-These clauses translate the current plan into proposed implementation and test predicates. Every case below is **NOT RUN**. The plan and checked-in JSON example provide the source for metric selection, deadlines, and configured limits.
+These clauses translate the approved scope into implementation and test predicates. The checkpoints below record developer verification and identify what remains open for independent review. Use the plan and JSON example for metric selection, deadlines, and limits.
 
 | ID | Proposed requirement | Verification |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ These clauses translate the current plan into proposed implementation and test p
 
 **Independent check.** Before relying on material results, derive expectations from the configuration and fixture inputs independently of the implementation output. For example, write down which numbered segments survive each append and the forbidden deletion of a file outside the run. Record the source revision, expected and forbidden outcomes, who derived and reviewed them, what implementation evidence the reviewer saw, the challenge exercised, and the disposition. The project owner holds acceptance authority. Reviewer and executed evidence remain pending.
 
-**Next safe action.** Begin the local-only increment on this branch. At its checkpoint, update this record with the exact implementation revision, fixture and result links, actual case outcomes, defects, and the next safe action. Basement connection and path verification belong to the later backup increment.
+**Checkpoint record.** Each increment below links the input revision to the committed change, scenario, actual outcome, limitations, and next action.
 
 ## Implementation checkpoints
 
@@ -73,7 +73,39 @@ missing remote output, and sanitized journal categorization. Passwordless
 SSH to `bodhi-basement@basement` with the existing host key passed. A real
 SSH run to a disposable receiver retained eight synthetic samples and three
 heartbeats with matching run ID, final acknowledged sequence, and no gaps.
-The configured `/mnt/backup` is absent on the basement host. Durable
-receiver installation and operational backup were outside that disposable
-run. Leave production backup disabled. Next action is measured local host
-qualification. [Operator guide](README.md)
+The initially specified singular path `/mnt/backup` was absent at
+this checkpoint. Receiver installation and use of the intended mount were
+outside the disposable run. Next action was to qualify local host overhead
+and resolve the destination. [Operator guide](README.md)
+
+**Increment 4 · HP and basement qualification · December 5, 2026.**
+Baseline `b089678`. The owner corrected the destination to `/mnt/backups`.
+Verified the mounted ext4 directory was writable by `bodhi-basement` and
+installed the receiver from `b089678` into that account's Python user site.
+No services or mount settings changed. One 12-second run using the original
+three-second write and acknowledgment deadline timed out after sequence 4.
+The remote summary confirmed receipt through sequence 5 and the local capture
+completed. A 30-second retry at that deadline completed. The example now uses
+a ten-second deadline to tolerate intermittent acknowledgments while the
+local writer continues independently. In a 65.16-second run, the basement
+retained all 13 samples, six heartbeats, and the outcome through sequence 22.
+The local final acknowledgment matched sequence 22 with zero gaps.
+Monitor and SSH used 0.645% of one logical CPU and 14,720 KiB peak RSS.
+The verified basement run was `/mnt/backups/5cf842797c574c0496ae4c2bc4850fc9`.
+
+The HP-only comparison used five-second sampling with three warm, sequential
+Ollama inference calls in each arm. Baseline elapsed times were 0.247, 0.250,
+and 0.244 seconds. Monitored elapsed times were 0.216, 0.234, and 0.238 seconds.
+Each request generated two tokens. The 75.06-second local run used 0.23 CPU
+seconds (0.306% of one logical CPU) and 15,092 KiB peak RSS. It recorded 15
+samples and 53,891 bytes with zero missed ticks. This short comparison met
+the proposed local overhead limits. Its few short calls cannot establish an
+inference speed effect or one-hour performance. The operator could not read
+kernel events, which the monitor reported as unavailable. All four live R1
+health endpoints returned HTTP 200 and no R1 user unit restarted during the
+comparison.
+
+All 12 development tests passed. The local and passive backup paths have
+short-run operational evidence. A one-hour qualification and independent
+review remain open. Use the operator guide for foreground collection during
+a suitable test. Keep the JSON example opt-in for backup and heartbeat.

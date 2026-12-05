@@ -124,7 +124,7 @@ A panel or cable fault may corrupt pixels without a kernel event.
 
 The laptop opens an outbound SSH session to a receiver on the basement
 computer. Configure an existing SSH alias or an explicit host, username
-and port. The owner selected bodhi-basement@basement and /mnt/backup
+and port. The owner selected bodhi-basement@basement and /mnt/backups
 and reported passwordless access through ssh basement. The example
 keeps backup disabled until the operator enables it. Use existing
 host key verification and credentials. The receiver reads

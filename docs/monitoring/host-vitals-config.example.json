@@ -29,9 +29,9 @@
       "username": "bodhi-basement",
       "port": null,
       "connect_timeout_seconds": 5,
-      "write_timeout_seconds": 3
+      "write_timeout_seconds": 10
     },
-    "output_directory": "/mnt/backup",
+    "output_directory": "/mnt/backups",
     "sync_interval_seconds": 30,
     "rotation": {
       "max_segment_bytes": 1048576,
