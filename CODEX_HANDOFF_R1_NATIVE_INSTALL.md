@@ -338,6 +338,16 @@ Started the four restored services in private mount and loopback-only network na
 
 **Owner approval, December 4, 2026.** Use the witnessed offline installation on the existing Bodhi base and the same-HP isolated restore for FAT as documented deviations from the clean-base and clean-host criteria. Continue E16 without pausing except where a decision is necessary. Exact controlled G-R/G-A and oracle criteria, remaining applicable cases, independent review and final owner acceptance remain open.
 
+#### Follow-up E16 checks
+
+- Direct Open WebUI API chat selected the pinned Ollama model and returned the same model name without its provider prefix. Ollama recorded a completion and no supervisor task was created. Open WebUI rejected an unapproved model with HTTP 400 and zero Ollama requests (F01, F02, F18).
+- An in-flight delegated task transitioned from cancelling to cancelled. One admitted first-stage call was recorded, with no later specialist stage or final delivery. The supervisor purged a 31-day metadata fixture and retained a 29-day fixture. The test prompt marker was absent from the sampled process logs and isolated Bifrost log database (IF-02, F06, F08).
+- The installed supervisor rejected a corrupt scratch checkpoint without opening its ready listener. The three user-unit path conditions evaluated false with their paths hidden in a disposable mount namespace (F20, F23). The condition probe did not run a systemd start transaction.
+- Original release tar hashes passed preflight. The original installer completed a local-only apt simulation against the reference package status file and rejected a copy with `libseccomp2` missing. Bodhi 7.0 and all four live loopback health responses were confirmed (F24).
+- Completed task metadata contained observed token counts. A failed upstream request retained SQL NULL counts (F25). Live user-service and Bifrost identities matched before and after the isolated application probes.
+
+The owner-approved deviations are resolved. Formal acceptance still requires the exact controlled criteria and independent review. Outstanding case dispositions include gateway management and key lifecycle, tool applicability and capability enforcement, interrupted streaming, and normal-runtime egress.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
