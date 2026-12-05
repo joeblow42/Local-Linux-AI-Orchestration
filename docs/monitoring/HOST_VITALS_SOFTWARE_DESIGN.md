@@ -39,3 +39,17 @@ These clauses translate the current plan into proposed implementation and test p
 **Independent check.** Before relying on material results, derive expectations from the configuration and fixture inputs independently of the implementation output. For example, write down which numbered segments survive each append and the forbidden deletion of a file outside the run. Record the source revision, expected and forbidden outcomes, who derived and reviewed them, what implementation evidence the reviewer saw, the challenge exercised, and the disposition. The project owner holds acceptance authority. Reviewer and executed evidence remain pending.
 
 **Next safe action.** Begin the local-only increment on this branch. At its checkpoint, update this record with the exact implementation revision, fixture and result links, actual case outcomes, defects, and the next safe action. Basement connection and path verification belong to the later backup increment.
+
+## Implementation checkpoints
+
+**Increment 1 · Local capture · December 5, 2026.** The v3.0 design at
+`84498fb` was the input. This commit adds configuration validation, CPU and
+pressure sampling, bounded local segments and report-only readback. Five
+checks passed with `python3 -B -m unittest discover -s tests -v`. The fixtures
+expect 30% busy and 10% I/O wait from hand-computed counter deltas, a fresh
+baseline after reset, the expected retained sequence range after rotation,
+and readable records after a disposable process kill. The fixtures also cover
+invalid configuration, a partial final line and interior corruption. This is
+developer verification for scoped HVM-01 through HVM-03. Independent review and
+the remaining cases are open. Next action is to add the thermal, memory,
+storage and graphics readers.
