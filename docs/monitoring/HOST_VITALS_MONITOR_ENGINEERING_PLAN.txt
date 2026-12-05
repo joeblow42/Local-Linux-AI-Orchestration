@@ -132,8 +132,20 @@ connection back, sends no probes, and produces no independent heartbeat.
 It closes and finalizes what it has received at end of input, when the
 connection closes, or when its configured session limit is reached.
 
-Send the same run ID, sequence numbers, timestamps and records used in
-the local log. Record which complete sequence numbers reached the
+The laptop can send an optional heartbeat on the same outbound SSH
+stream, every 10 seconds by default when enabled. Schedule it on a
+monotonic timer independent of sensor reads and journal collection.
+It carries the run ID, boot ID, its own sequence number, laptop UTC and
+monotonic elapsed time. The basement receiver adds its receive timestamp
+and retains the record under the same rotation policy. A heartbeat
+attests only that the laptop sender and SSH path were alive at receipt.
+If measurements stop while heartbeats continue, investigate the sampling
+path. If both stop, the last received record bounds the last confirmed
+contact. A stalled sender, SSH or network problem, or laptop failure
+can all interrupt both streams.
+
+Send the same run ID, sequence numbers, timestamps and measurement
+records used in the local log. Record which complete sequence numbers reached the
 backup; a missing tail may reflect an SSH or laptop failure and does
 not distinguish between them. Use a bounded send queue and configurable
 connect and write deadlines. Always write locally first. If the backup
@@ -149,6 +161,7 @@ Use one versioned JSON document. Configure host label, metric groups,
 measurement interval, run duration, local output directory and sync
 interval. Configure the outbound SSH destination, connection and write
 deadlines, basement output directory and its independent sync interval.
+Configure whether laptop heartbeats are enabled and their interval.
 For each destination, configure rotation by maximum segment size,
 maximum retained segments and maximum total bytes. Rotate before
 exceeding the segment limit. Retire the oldest closed segments created
@@ -245,8 +258,11 @@ C. Add optional journal capture and SSH backup. Exercise journal denial
    a blocked receiver. Simulate a dropped connection and a truncated
    final record. Verify a shared run ID, correct sequence numbers, and
    preserved completed records. Verify the local sampler continues and
-   the receiver never initiates contact with the laptop. Exercise the
-   independent size, segment count and total-byte rotation limits.
+   the receiver never initiates contact with the laptop. Stall a sensor
+   reader and verify enabled heartbeats continue. Verify disabled
+   heartbeats produce no records, and a broken backup path stops both
+   backed-up samples and heartbeats without blocking local sampling.
+   Exercise size, segment count and total-byte rotation limits.
    Verify JSON validation for missing, null, invalid and disabled settings.
 D. Qualify on Bodhi 7 and a second Linux environment if available.
    Start with a baseline without collection and a matched baseline
