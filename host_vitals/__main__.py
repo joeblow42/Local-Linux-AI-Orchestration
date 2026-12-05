@@ -82,7 +82,7 @@ def collect(config, stopped, *, sensors=None, backup_command=None):
                 backup.offer(header)
             print(writer.path, flush=True)
             if "kernel_events" in config.groups:
-                journal = KernelJournal()
+                journal = KernelJournal(via_sudo=config.kernel_journal_via_sudo)
                 emit("source_status", {"source": "kernel_events", **journal.status})
             sampler = Sampler(sensors, groups) if groups else None
             missed, pending = run_loop(config, stopped, journal, sampler, backup, emit, start)

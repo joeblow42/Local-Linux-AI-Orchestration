@@ -35,6 +35,7 @@ class FixtureCase(unittest.TestCase):
     def test_config_and_relative_output(self):
         config = load(self.config())
         self.assertIsNone(config.backup)
+        self.assertFalse(config.kernel_journal_via_sudo)
         self.assertEqual(config.output, self.root / "host-vitals-results")
         raw = json.loads(EXAMPLE.read_text())
         raw["remote_backup"]["enabled"] = True
@@ -47,6 +48,16 @@ class FixtureCase(unittest.TestCase):
             load(self.config(raw))
         raw["collection"]["duration_seconds"] = 1
         raw["host"]["unexpected"] = True
+        with self.assertRaises(ValueError):
+            load(self.config(raw))
+
+    def test_opt_in_sudo_journal_config(self):
+        raw = json.loads(EXAMPLE.read_text())
+        raw["host"].pop("kernel_journal_via_sudo")
+        self.assertFalse(load(self.config(raw)).kernel_journal_via_sudo)
+        raw["host"]["kernel_journal_via_sudo"] = True
+        self.assertTrue(load(self.config(raw)).kernel_journal_via_sudo)
+        raw["host"]["kernel_journal_via_sudo"] = "true"
         with self.assertRaises(ValueError):
             load(self.config(raw))
 

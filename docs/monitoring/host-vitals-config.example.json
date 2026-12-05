@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "host": {
     "label": "HP LocalAI laptop",
+    "kernel_journal_via_sudo": false,
     "metric_groups": [
       "cpu",
       "thermal",

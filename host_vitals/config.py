@@ -73,6 +73,7 @@ class Config:
     sync_interval: float
     rotation: Rotation
     backup: Backup | None
+    kernel_journal_via_sudo: bool = False
 
 
 def unique_keys(pairs):
@@ -117,7 +118,10 @@ def load(path):
     fields(value, "schema_version host collection remote_backup", "configuration")
     if value["schema_version"] != "1.0":
         raise ValueError("Unsupported configuration version")
-    host = fields(value["host"], "label metric_groups", "host")
+    host = value["host"]
+    if isinstance(host, dict) and "kernel_journal_via_sudo" not in host:
+        host = {**host, "kernel_journal_via_sudo": False}
+    fields(host, "label metric_groups kernel_journal_via_sudo", "host")
     groups = host["metric_groups"]
     if (not isinstance(groups, list) or any(not isinstance(g, str) or g not in GROUPS for g in groups)
             or len(set(groups)) != len(groups)):
@@ -130,4 +134,5 @@ def load(path):
                   positive(c["interval_seconds"], "sample interval"),
                   positive(c["duration_seconds"], "duration"), output,
                   positive(c["sync_interval_seconds"], "sync interval"),
-                  Rotation.parse(c["rotation"]), parse_backup(value["remote_backup"]))
+                  Rotation.parse(c["rotation"]), parse_backup(value["remote_backup"]),
+                  boolean(host["kernel_journal_via_sudo"], "kernel journal via sudo"))

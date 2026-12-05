@@ -15,7 +15,13 @@ MATCHES = (
     ("storage_error", r"(?:I/O error|EXT4-fs error|nvme.*(?:timeout|reset|error))"),
 )
 PATTERNS = tuple((name, re.compile(pattern, re.I)) for name, pattern in MATCHES)
-COMMAND = ["journalctl", "-k", "-b", "-q", "--no-pager", "-o", "json"]
+JOURNAL_FLAGS = ["-k", "-b", "-q", "--no-pager", "-o", "json"]
+
+
+def journal_command(via_sudo):
+    if via_sudo:
+        return ["/usr/bin/sudo", "-n", "-u", "root", "--", "/usr/bin/journalctl", *JOURNAL_FLAGS]
+    return ["journalctl", *JOURNAL_FLAGS]
 
 
 def selected_event(raw):
@@ -31,21 +37,23 @@ def selected_event(raw):
 
 
 class KernelJournal:
-    def __init__(self):
+    def __init__(self, via_sudo=False):
         self.queue = Queue(maxsize=32)
-        self.status = {"status": "unavailable", "reason": "no_visible_kernel_records"}
+        access = "sudo_journalctl" if via_sudo else "operator"
+        self.status = {"status": "unavailable", "reason": "no_visible_kernel_records", "access": access}
+        command = journal_command(via_sudo)
         self.child = None
         self.thread = None
         try:
-            probe = subprocess.run([*COMMAND, "-n", "1"], capture_output=True, timeout=2, check=True)
+            probe = subprocess.run([*command, "-n", "1"], capture_output=True, timeout=2, check=True)
             if not probe.stdout:
                 return
-            self.child = subprocess.Popen([*COMMAND, "-n", "0", "-f"], stdout=subprocess.PIPE,
+            self.child = subprocess.Popen([*command, "-n", "0", "-f"], stdout=subprocess.PIPE,
                                           stderr=subprocess.DEVNULL)
         except (OSError, subprocess.SubprocessError):
-            self.status = {"status": "unavailable", "reason": "journal_probe_failed"}
+            self.status["reason"] = "journal_probe_failed"
             return
-        self.status = {"status": "available"}
+        self.status = {"status": "available", "access": access}
         self.thread = Thread(target=self.read, daemon=True)
         self.thread.start()
 

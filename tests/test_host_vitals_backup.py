@@ -13,7 +13,7 @@ import unittest
 from host_vitals.__main__ import collect
 from host_vitals.backup import BackupSender, ssh_command
 from host_vitals.config import load
-from host_vitals.journal import selected_event
+from host_vitals.journal import journal_command, selected_event
 from host_vitals.records import encode, read_summary
 from test_host_vitals import EXAMPLE, fixture_record
 
@@ -102,6 +102,13 @@ class BackupCase(unittest.TestCase):
         remote = read_summary(self.config.backup.output / ("a" * 32))
         self.assertEqual(remote["last_sequence"], 1)
         self.assertEqual(remote["outcome"], "interrupted")
+
+    def test_sudo_wraps_only_kernel_journalctl(self):
+        self.assertEqual(journal_command(False)[0], "journalctl")
+        command = journal_command(True)
+        self.assertEqual(command[:6],
+                         ["/usr/bin/sudo", "-n", "-u", "root", "--", "/usr/bin/journalctl"])
+        self.assertEqual(command[6:], ["-k", "-b", "-q", "--no-pager", "-o", "json"])
 
     def test_kernel_events_are_categorized_without_reporting_raw_messages(self):
         event = selected_event('{"MESSAGE":"i915 GPU hang with extra details","__REALTIME_TIMESTAMP":"123"}')

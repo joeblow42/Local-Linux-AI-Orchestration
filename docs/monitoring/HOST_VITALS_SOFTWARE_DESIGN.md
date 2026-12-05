@@ -26,7 +26,7 @@ These clauses translate the approved scope into implementation and test predicat
 ## Components and interfaces
 
 - **Configuration and commands.** Start with `vitals collect --config FILE` and `vitals summarize RUN_DIR [--backup BACKUP_RUN_DIR]`. Use the existing JSON example as the input contract. Resolve local relative paths from the configuration file's directory. The JSON example includes the owner-selected basement settings and leaves remote backup disabled by default. Use existing SSH authentication and host-key verification. [JSON example](host-vitals-config.example.json)
-- **Collector.** Read procfs and sysfs through fixture-testable readers. Use the LBT sensor discovery and pressure parsing as reference implementations. Read per-package throttle counters without summing duplicate per-CPU copies. Label GPU frequency and DRM connector state explicitly. Capture selected kernel events in a later increment with a bounded event rate. [LBT sensor and CPU readers](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/sustained_workloads.py#L39) · [LBT pressure reader](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/core_workloads.py#L61)
+- **Collector.** Read procfs and sysfs through fixture-testable readers. Use the LBT sensor discovery and pressure parsing as reference implementations. Read per-package throttle counters without summing duplicate per-CPU copies. Label GPU frequency and DRM connector state explicitly. Capture selected kernel events with a bounded event rate. Where the operator cannot read them, an explicit JSON opt-in permits only current-boot kernel journal commands through existing passwordless sudo. The collector and backup sender retain the operator identity. [LBT sensor and CPU readers](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/sustained_workloads.py#L39) · [LBT pressure reader](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/core_workloads.py#L61)
 - **Run writer and reader.** Use one run directory per destination and numbered UTF-8 JSON Lines segments. Use one ordered stream for samples, rate-limited events, heartbeats, and status records so the backup can correlate every record using the same sequence number. Bound event intake independently so bursts cannot crowd out samples. Give records a schema version, kind, run ID, boot ID, sequence number, UTC timestamp, monotonic offset, and type-specific payload. Preserve source fields at the basement receiver and add receive UTC. Store effective nonsecret settings in a run header and write an outcome record on graceful stop. The reader distinguishes a missing outcome record, a partial final line, and malformed interior data. Rotation applies to the active and retained segments within one run. Protect unrelated entries by rotating only segments created for that run.
 - **Backup sender and receiver.** Put network I/O behind a bounded queue with connect and write deadlines. Offer locally appended records to the queue, including heartbeats generated independently of sensor reads. On timeout or queue exhaustion, close that backup stream and record the reason locally. Disabling backup restores local-only operation with the same collection command. The receiver only validates, appends, rotates, and closes on EOF or deadline. A retained heartbeat confirms receipt over SSH. A gap can reflect the sender, connection, or host and cannot establish a hardware fault.
 
@@ -109,3 +109,16 @@ All 12 development tests passed. The local and passive backup paths have
 short-run operational evidence. A one-hour qualification and independent
 review remain open. Use the operator guide for foreground collection during
 a suitable test. Keep the JSON example opt-in for backup and heartbeat.
+
+
+**Increment 5 · Opt-in kernel journal access · December 5, 2026.** Baseline
+`27d6c20`. The owner requested confirmation of root access and identified
+existing passwordless sudo. Only the current-boot kernel journal reader
+uses noninteractive sudo when explicitly enabled in JSON. The operator
+retains the collector and backup sender processes. The receiver wire
+protocol and filtered event payload are unchanged. Verified current-boot
+kernel read access, including i915 or DRM lines. The privileged follower
+started and stopped from the unprivileged account. All 14 tests passed,
+including backward-compatible configuration and exact sudo command scope.
+Next action is a bounded operating run with journal access, backup, and
+heartbeat enabled.
