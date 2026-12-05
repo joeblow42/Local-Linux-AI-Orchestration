@@ -52,10 +52,9 @@ Illustrative operator workflow and provisional CLI
   vitals summarize RUN_DIR [--backup BACKUP_RUN_DIR]
 
 The summary command reads existing records without reacquiring data.
-For the first HP session, enable remote backup in JSON once the basement
-account, location, and SSH paths are configured. The monitor opens the backup stream.
-Collect a
-baseline while live R1 is up and the restored instance is idle, then
+After qualifying the basement receiver, enable remote backup in JSON
+for sessions that need a second log. The monitor opens the backup stream.
+Collect a baseline while live R1 is up and the restored instance is idle, then
 run one isolated inference workload at a time. Enter UTC test start,
 stop and incident times in the run notes. An optional marker command
 can be considered later if correlating manual notes proves tedious.
@@ -125,8 +124,10 @@ A panel or cable fault may corrupt pixels without a kernel event.
 
 The laptop opens an outbound SSH session to a receiver on the basement
 computer. Configure an existing SSH alias or an explicit host, username
-and port. The username and remote directory are to be determined.
-Use existing host key verification and credentials. The receiver reads
+and port. The owner selected bodhi-basement@basement and /mnt/backup
+and reported passwordless access through ssh basement. The example
+keeps backup disabled until the operator enables it. Use existing
+host key verification and credentials. The receiver reads
 the incoming record stream and writes it locally. It initiates no SSH
 connection back, sends no probes, and produces no independent heartbeat.
 It closes and finalizes what it has received at end of input, when the
@@ -180,9 +181,10 @@ configuration. Record the effective nonsecret parameters with each run.
 Use a separate versioned session format. Store a small manifest with
 schema and collector versions, UTC and monotonic start, kernel version,
 boot ID, optional operator label, parameters and source availability.
-Keep an append-only JSON Lines stream for samples, a separate bounded
-stream for selected events, and a final status summary when shutdown
-is graceful. Optional CSV or offline HTML is derived output. Keep
+Keep one append-only JSON Lines stream for samples, selected events,
+heartbeats and status. Bound event intake separately so event bursts
+do not consume the sampling budget. Write a final status summary when
+shutdown is graceful. Optional CSV or offline HTML is derived output. Keep
 private workstation identifiers and SSH target details out of exports
 unless the operator opts to include them. The monitor requires no
 credentials, prompts, screenshots or application database contents.
@@ -292,10 +294,10 @@ make it optional, then repeat the measured comparison.
 
 Use five-second sampling, a bounded foreground session and a local
 line-oriented log as initial design choices. The same run can start a
-bounded passive basement backup from JSON. Basement account, directory and
-SSH endpoint remain deployment inputs. Validate the durable
+bounded passive basement backup from JSON. Verify the configured SSH
+login, write access and receiver before enabling it. Validate the durable
 sync interval, storage bound and overhead targets before making them
-defaults in LBT. Keep remote observation optional. Linux graphics
+defaults in LBT. Keep remote backup optional. Linux graphics
 coverage starts with i915 and generic DRM connector states; any
 additional driver support requires its own capability evidence.
 Hardware diagnosis, automatic repair, crash recovery and production
@@ -304,20 +306,20 @@ was performed for this plan.
 
 Development standards and source references
 
-The Local AI project has adopted the AI-Assisted Software Engineering
-Governance Standard v2.3 as the governing standard and the Software
-Development Roadmap Planning and Execution Guide v2.3 as its planning
-companion. This plan uses that pair for authority, controlled
-requirements, traceability, increment contracts, fault verification
-and evidence-based acceptance. Before implementation, baseline the
-scope and test predicates and identify the independent review role.
-For a later LBT integration, confirm its governing baseline and apply
-the LBT workflow, architecture, measurement and reporting contracts.
-Any additional owner library documents need to be identified by title
-and revision before their use can be claimed.
+The owner directed on December 5, 2026 that the v3.0 governance pair
+lead the monitoring project until revised. Use the pinned Standard
+for authority, material-change controls, verification and acceptance.
+Use the companion Guide for the proportional single-record workflow.
+The Host Vitals Monitor Software Development and Design document
+carries implementation requirements, verification and the next action.
+For later LBT integration, reconcile its governing baseline and
+workflow, architecture, measurement and reporting contracts.
 
-Adopted Local AI governance index and links to the two approved files
-https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/README.md
+AI-Assisted Software Engineering Governance Standard v3.0
+https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/006138630c20b9ceb6fd20da6b0d0d537ea5ec51/docs/governance/AI_Assisted_Software_Engineering_Governance_Standard_v3_0_DRAFT.odt
+
+Software Development Roadmap Planning and Execution Guide v3.0
+https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/006138630c20b9ceb6fd20da6b0d0d537ea5ec51/docs/governance/Software_Development_Roadmap_Planning_and_Execution_Guide_v3_0_DRAFT.odt
 
 LBT development and validation workflow
 https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/docs/CONTRIBUTING.md
