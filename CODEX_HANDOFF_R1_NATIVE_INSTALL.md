@@ -119,7 +119,7 @@ The package document and checklist under `docs/package/` reflect the earlier pla
 | E12 | Package/service/container and filesystem delta; source attribution, unresolved events and unexpected egress: PENDING | Independent observer and package logs |
 | E13 | Direct Qwen and delegated three-stage original-chat delivery, actual versions and settings: PENDING | Operator tests and sanitized correlation |
 | E14 | R1 restart/reboot boot IDs, activation, network restrictions and repeated inference: PENDING | Separate post-install reboot evidence |
-| E15 | **PENDING (repository references resolved).** See the pinned RP-11 tools and historical record in Engineering authority and repository continuity. Installed R1 coverage and an independent restore destination remain to be qualified. | Recovery procedure after successful install |
+| E15 | **PASS — backup, isolated restore, and restored restart.** See E15 recovery witness below. | Recovery procedure after successful install |
 | E16 | **PENDING (repository references resolved).** The pinned roadmap and [RP-14 trace](verification/local_ai/20261116/RP14_R1_ENGINEERING_EVIDENCE_TRACE_CANDIDATE_20261121.csv) preserve 104 R1 requirement rows. Use the [26-oracle index](verification/local_ai/20261116/RP04_26_ORACLE_SCOPE_INDEX_CANDIDATE_20261116.csv) to reconcile approved criteria and dispositions. No installed FAT evidence or owner acceptance has been recorded for this run. | Resolve authority before formal FAT; reconcile at closeout |
 | E17 | **PENDING closeout.** This kickoff checkpoint is in the history of the `docs/r1-native-install-execution` branch. Resolve the commit from this file’s branch history. Resume the read-only target inventory when the execution context and source checkout are accessible. | GitHub checkpoint at closeout |
 
@@ -311,12 +311,20 @@ Both PRs include local archive paths, verified transcript hashes, independent ev
 - **Capacity.** The root filesystem showed about 21–22 GiB free at the last inventory. The file manager's approximately 178.6 GiB for the legacy home is an apparent-size total consistent with counting hard links. Actual allocation for that home measured approximately 29.3 GiB. Sparse Ventoy files account for most of the remaining difference. Recheck free bytes and inodes before selecting a backup and restore destination. Preserve the retired Local AI backing image, unrelated loops, existing G1 backups, preserved checkout and local worktree changes.
 - **Resume at E15.** Reconcile the pinned RP-11 tooling with the as-installed R1 names and data layout before using it. The legacy helpers contain G1 paths and container names. Identify an isolated restore destination and validate its capacity. Prepare a new verified R1 backup with SQLite-aware handling and restore it independently without disrupting the working deployment. Witness direct and delegated behavior and restart from the restored copy. Do not create another G1 backup, reuse the G1 backup as the R1 restore source, or rerun the original installer on the working deployment. Resolve E16 FAT authority and results and E17 closeout afterward. Report a concrete recovery blocker if no qualified isolated destination is available.
 
-### Active E15 directions
+### E15 owner directions
 
 - The owner owns every computer on this network and requires no special file protections for files kept there. Use the owner's off-disk backup share without requiring encryption or mode 0700. Preserve backup integrity and verify restored data. The share passed a disposable write, rename, and read probe. The separate ext4 restore directory passed filesystem checks.
 - Assign the preserved checkpoint directory to `none` and correct `cat` access to `none` directories and files. The checkpoint is currently `root:root` and the existing path also needs ancestor traversal for `none`. The owner can run a privileged command or authorize a privileged execution route. Surface such blockers promptly with the exact scope.
 - The owner requested a separate proposal to retire the root-only Docker deployment and run Docker under the operator account. Keep this migration separate from the E15 rehearsal. [Draft PR #8](https://github.com/joeblow42/Local-Linux-AI-Orchestration/pull/8).
-- Apply the standing access and publication rules above. E15 remains open pending verified R1 backup, independent restore, direct and delegated chat, and restart.
+- Apply the standing access and publication rules above. The checkpoint now belongs to `none`, and the host audit found no regular files or directories on the audited `/home/none` filesystem denying `cat` the requested access.
+
+### E15 recovery witness
+
+**December 4, 2026 · Pass.** Captured the installed R1 tree into a new 8.6 GiB archive on the owner's off-disk backup share. Capture used SQLite online snapshots and verified each database. Chroma files stayed stable during the capture window. Extracted the archive independently to the qualified local ext4 scratch tree and verified its manifest, SQLite integrity, and pinned Bifrost image and Ollama model digests.
+
+Started the four restored services in private mount and loopback-only network namespaces. The rehearsal used the installed R1 package launch functions and the pinned local Bifrost image filesystem with restored data. Direct Qwen and delegated chat passed through Open WebUI. Delegated delivery persisted across a restart of the restored services, and both paths passed again after restart. Live R1 service and container identities matched before and after. The retained archive, restore tree, and local rehearsal logs are indexed in the operator's E15 reconciliation record. The final installer media, existing G1 backups, and development folders were preserved.
+
+**Next gate.** Resolve E16 formal FAT authority and criteria. This recovery witness covers E15.
 
 ### Closeout and authority boundaries
 
