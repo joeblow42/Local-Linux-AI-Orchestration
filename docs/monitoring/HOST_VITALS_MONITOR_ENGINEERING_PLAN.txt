@@ -1,0 +1,332 @@
+Host Vitals Monitor
+Proposed engineering project plan for Linux Benchmark Toolkit (LBT)
+December 5, 2026 · Draft for review
+
+1. Request and intended outcome
+
+Design a simple, active Linux monitor that can run throughout Local AI
+testing and leave a usable record after a display freeze or forced
+shutdown. It should capture CPU, thermal, memory, storage and graphics
+indicators without generating a benchmark workload. An optional
+observer started by the monitor on the basement computer should record whether
+the laptop still responds over SSH. An operator should be able to align
+those observations with a test or an incident and decide what to
+investigate next.
+
+The immediate target is the HP laptop running Bodhi Linux 7 with an
+Intel i7-1355U and the i915 graphics driver. One incident left the screen
+black except for a narrow band of corrupted pixels. The previous
+boot's saved journal did not establish a cause. This project is for
+collecting evidence around future incidents; it makes no claim that the
+CPU, display panel or graphics driver caused the observed incident.
+
+The first implementation should stand on its own. Keep its readers
+and output contract small enough for LBT to adopt selectively. This
+proposal does not assign LBT requirement IDs, amend the approved
+requirements baseline or authorize an LBT integration.
+
+2. Scope and operating model
+
+One foreground host process samples counters at a default interval of
+five seconds. An explicit duration bounds a run; the proposed default
+is one hour, with an operator-selectable duration. Ctrl+C and SIGTERM
+stop collection and finalize the run where possible. Start a fresh run
+after interruption. The operator supplies or selects an existing
+results directory on writable local storage. When SSH observation is
+enabled, the laptop process starts the observer over SSH on the basement
+computer. The observer writes a second bounded log to the configured
+basement directory and continues independently if the launch connection
+or laptop drops.
+
+Use Python 3.10 or newer and the standard library for core collection.
+Read the kernel's existing counters through procfs and sysfs. Use
+journalctl and ssh only when those optional capabilities are requested
+and available. Use the operator's existing privileges and SSH
+configuration. The first release needs no agent daemon, service
+installation, automatic restart, graphical UI, external telemetry,
+graphics capture, stress test, fan control or automated mitigation.
+The monitor should continue collecting supported fields when a
+source is absent or inaccessible.
+
+Illustrative operator workflow and provisional CLI
+
+  vitals collect --config host-vitals-config.json
+  vitals summarize RUN_DIR [--observer OBSERVER_RUN_DIR]
+
+The summary command reads existing records without reacquiring data.
+For the first HP session, enable the observer in JSON once the basement
+account, location, and SSH paths are configured. The monitor starts it.
+Collect a
+baseline while live R1 is up and the restored instance is idle, then
+run one isolated inference workload at a time. Enter UTC test start,
+stop and incident times in the run notes. An optional marker command
+can be considered later if correlating manual notes proves tedious.
+
+3. Host measurements and interpretation
+
+Signal                   Acquisition and meaning
+
+CPU utilization           Read aggregate /proc/stat counters and report
+                          deltas between samples. Exclude guest fields
+                          already included in user and nice totals.
+                          Report separate busy and I/O wait percentages.
+                          The initial sample and counter resets lack a
+                          usable delta. Use null for those intervals.
+CPU contention            Read /proc/pressure/cpu "some" avg10 and
+                          total, plus runnable and blocked process
+                          counts from /proc/stat when present. Busy
+                          CPUs and tasks waiting for CPU time answer
+                          different questions.
+Thermals                  Discover the CPU package sensor by label via
+                          coretemp or a CPU thermal-zone type. Record
+                          package degrees Celsius and retain the
+                          chosen source identifier. If only per-core
+                          readings are available, label their maximum
+                          as a core maximum rather than package temp.
+Throttling                Read available Intel thermal throttle
+                          counters. Record raw counts and changes.
+                          Package counts replicated across cores must
+                          never be summed. Use one representative
+                          counter per package. Report CPU frequency
+                          only if available and useful for interpreting
+                          throttle events.
+Memory                    Record MemAvailable, swap capacity/usage,
+                          memory PSI and swap-in/swap-out deltas from
+                          /proc/vmstat in pages per second. Keep units
+                          explicit and calculate rates from actual
+                          elapsed time.
+Storage                   Read I/O PSI and CPU I/O wait. Include free
+                          bytes at startup and at a slower cadence or
+                          when rotating files. Avoid per-process I/O
+                          and device-wide probing in the first release.
+Graphics                  Read i915 GPU frequency, when exposed, and
+                          DRM eDP/HDMI connector states. Map ports by
+                          device and connector, never by assuming
+                          card0. GPU frequency is a clock reading;
+                          it does not measure rendering correctness.
+Kernel events             Optionally follow the current boot's kernel
+                          journal without polling the full journal.
+                          Record GPU hangs/resets, DRM link trouble,
+                          display underruns, thermal and machine-check
+                          events, OOM and storage errors, with source
+                          time and boot identifier. Keep event updates
+                          separate from metric sampling. A filter match
+                          is a diagnostic lead, not a root-cause claim.
+
+Discover file paths at startup; rediscover connectors after a read
+failure or at a low cadence to tolerate hotplug. Treat unknown kernel
+formats as unavailable, and distinguish absent, permission denied,
+read error and first-sample values. Write one capability record per
+source and update it when its state changes. Do not read i915 error
+state repeatedly. If a graphics incident occurs, document an optional
+operator-initiated, read-only capture before reboot if SSH is still
+working and permissions allow. A reboot can remove the evidence.
+A panel or cable fault may corrupt pixels without a kernel event.
+
+4. Remote observer and correlation
+
+The laptop starts the basement observer through the configured SSH
+connection. Resolve the connection with an existing SSH host entry
+or an explicit host, username and port. The basement username and
+log location are to be determined. The remote worker must be installed
+before collection and launches independently of the SSH connection,
+with an explicit duration bound and a run ID shared with the local
+sampler. Capture its startup acknowledgement and log path. One
+failed launch becomes a visible partial result and local sampling
+continues. Do not retry indefinitely or start duplicate workers for
+one run. A clean local stop may request a remote stop by run ID;
+the remote deadline handles shutdowns where that request cannot arrive.
+
+The basement observer probes the laptop over SSH and keeps the
+second bounded log locally on the basement computer. This is a
+reachability record. It remains useful after the laptop stops logging.
+The two directions use independently configurable SSH settings:
+laptop to basement for launch, basement to laptop for probes.
+Use batch mode, existing trusted host keys and operator accounts.
+A successful probe runs only a small remote command, such as reading
+boot ID and uptime, and returns no application data. Apply a process
+deadline of three seconds by default, avoid overlapping probes, and
+record observer UTC, sequence, latency and outcome. Distinguish refusal,
+timeout, authentication and host-key failures where SSH provides enough
+evidence. Never install SSH credentials or relax host key checking.
+
+Configuration contract
+
+Use one versioned JSON document, with an example supplied alongside
+this plan. Put the monitored host label, enabled metric groups, sample
+interval, rotation, log budgets, sync interval and run duration there.
+Put observer enablement, SSH launch settings, reverse probe settings,
+basement log location and observer cadence/deadline in the same file.
+Allow separate configurations for different laptops. Keep passwords
+and key material out of the file; use existing SSH configuration.
+Reject unknown keys, nonpositive durations or bounds, invalid ports,
+and a probe deadline at or above the probe interval. Validate required
+fields when observation is enabled. Null means the owner has not
+selected a value. An optional SSH alias may supply a username or port
+through existing SSH config. Disabled metric groups are distinct from
+unsupported or failed measurements. Record effective nonsecret settings
+in each session so a run can be reproduced.
+
+Align host and observer streams by UTC, accounting for clock skew and
+probe round-trip time. Use boot ID to separate sessions across reboot
+and monotonic offsets to preserve timing within each run. Record time
+uncertainty in the summary when clocks cannot be aligned confidently.
+An SSH response during visible corruption shows that the tested host
+and login path were still responsive. A failed probe could reflect a
+network or SSH failure as well as a wider host freeze. A missing local
+sample alone could reflect delayed scheduling, I/O or loss of power.
+
+5. Data model, storage and recovery after interruption
+
+Use a separate versioned session format. Store a small manifest with
+schema and collector versions, UTC and monotonic start, kernel version,
+boot ID, optional operator label, parameters and source availability.
+Keep an append-only JSON Lines stream for samples, a separate bounded
+stream for selected events, and a final status summary when shutdown
+is graceful. Optional CSV or offline HTML is derived output. Keep
+private workstation identifiers and SSH target details out of exports
+unless the operator opts to include them. The monitor requires no
+credentials, prompts, screenshots or application database contents.
+
+A sample has a sequence number, observed UTC time, monotonic elapsed
+time, actual interval, per-source measurements, and skipped deadlines
+if any. Use explicit units and null for unknown measurements. Key
+graphics entries by driver and device/connector identity. Store raw
+counters alongside derived rates where useful to verify calculations.
+Use monotonic deadlines, skip missed ticks and record the gap rather
+than issuing a burst of samples after a stall.
+
+Initial storage proposal: bound samples plus retained event files to
+16 MiB per host run. Start a new segment at a documented size and
+remove only the oldest segments created and tracked by that run.
+Use independent bounds for event rate and event size so a journal
+burst cannot crowd out current metrics. Validate output paths and
+refuse unsafe destinations; surface low space or write failures.
+Flush application buffers after each sample. Evaluate a periodic
+durable sync, initially every 30 seconds plus graceful stop. Measure
+its incremental I/O impact and expose the configured policy. An
+abrupt shutdown can lose recent buffered samples even with syncing;
+the second-host log covers that gap independently.
+
+Read an interrupted run without requiring finalization. Report its
+last complete record, missing footer and any incomplete final line.
+Flag malformed interior lines as a data problem. A completed session
+can publish a completion/hash manifest after final writes. Keep
+session outcomes separate from hardware interpretation. Examples of
+outcomes are completed, stopped by operator, partial collection,
+interrupted and write failure. Align final status vocabulary with
+LBT review before integrating it. An interrupted capture may provide
+evidence and never earns a successful completed-run status.
+
+6. LBT reuse and integration boundary
+
+Reuse the sensor selection and integer/counter readers from
+lbt_g5/sustained_workloads.py and the Linux PSI parsing pattern from
+lbt_g5/core_workloads.py. Review the existing CPU delta calculation
+and separate I/O wait in the new output. Retain missing-sensor handling
+without inheriting the sustained benchmark's stop-on-thermal-limit
+policy. LBT's monitor is called from its workload, can sample every
+quarter second, and retains samples in memory. This project needs a
+time-driven sampler that writes a bounded log while the workload is
+external. Reuse the small read-only components, not the workload
+runner, worker threads, threshold policy, or benchmark harness.
+
+LBT can later share the readers, expose the monitor as a separate
+command, or link to its evidence from a benchmark session. Keep the
+standalone schema separate from the LBT canonical session schema
+until the maintainers decide how to map provenance, statuses, reports
+and requirements. Review licensing and attribution before moving code
+across repositories. Follow LBT conventions for test fixtures,
+units, dependency and privilege documentation, validation and evidence
+traceability. Treat any new IDs, thresholds and integration changes
+as proposals for review.
+
+7. Development increments and acceptance
+
+A. Specify and fixture the readers. Build fixtures for valid, missing,
+   malformed, permission-denied and reset counters; changing DRM card
+   numbering and connector hotplug; and duplicate package throttle
+   counters. Verify rate calculations using synthetic time and
+   counter changes with known results.
+B. Build foreground collection and report-only summary. Test interrupted
+   streams, short writes or disk-full errors, finalization, bounded
+   rotation, skipped ticks and Ctrl+C. Demonstrate that a disposable
+   process kill preserves earlier completed records. Keep tests away
+   from live system files and avoid pulling the power on the HP.
+C. Add optional journal and SSH readers. Exercise journal denial and
+   bursts, SSH success, timeout, refusal and authentication failures,
+   a changed boot ID, and timestamp skew. Use a controlled local test
+   peer or fixtures rather than disrupting the laptop.
+   Demonstrate that losing the launch SSH connection and a simulated
+   laptop outage leave the basement worker logging until its deadline.
+   Verify one shared run ID, separate path and size bounds, and no
+   duplicate worker after a repeated launch request. Exercise JSON
+   validation for missing, null, invalid and disabled configuration.
+D. Qualify on Bodhi 7 and a second Linux environment if available.
+   Start with a baseline without collection and a matched baseline
+   with collection. Repeat with one representative inference workload
+   using the same model, input and startup conditions. Record elapsed
+   time, monitor CPU time, peak memory, bytes written and sample gaps.
+   Check that the monitor makes no persistent system or service
+   changes and that normal R1 interactions continue to function.
+E. Review evidence and decide what to upstream. Publish source,
+   schema, operator guide, dependency/privilege notes, fixture
+   provenance, overhead results and limitations for review. Map
+   adopted work to the approved LBT requirements when integration
+   scope is decided. Keep standalone completion independent of an
+   LBT merge or R1 FAT disposition.
+
+Proposed qualification targets, subject to measurement and review:
+local sampler uses less than 0.5% of one logical CPU on average,
+under 32 MiB resident memory, and stays within the configured output
+bound during a one-hour run. Report optional journal and remote
+observer costs separately. Compare representative inference latency
+with and without the monitor and report the observed variation;
+do not infer negligible impact before measuring it. If targets are
+missed, identify the expensive source, reduce its read frequency or
+make it optional, then repeat the measured comparison.
+
+8. Project decisions and exclusions
+
+Use five-second sampling, a bounded foreground session and a local
+line-oriented log as initial design choices. The same run can start a
+bounded basement observer from JSON. Basement account, directory and
+SSH endpoints remain deployment inputs. Validate the durable
+sync interval, storage bound and overhead targets before making them
+defaults in LBT. Keep remote observation optional. Linux graphics
+coverage starts with i915 and generic DRM connector states; any
+additional driver support requires its own capability evidence.
+Hardware diagnosis, automatic repair, crash recovery and production
+deployment are separate work. No implementation or hardware testing
+was performed for this plan.
+
+Development standards and source references
+
+The Local AI project has adopted the AI-Assisted Software Engineering
+Governance Standard v2.3 as the governing standard and the Software
+Development Roadmap Planning and Execution Guide v2.3 as its planning
+companion. This plan uses that pair for authority, controlled
+requirements, traceability, increment contracts, fault verification
+and evidence-based acceptance. Before implementation, baseline the
+scope and test predicates and identify the independent review role.
+For a later LBT integration, confirm its governing baseline and apply
+the LBT workflow, architecture, measurement and reporting contracts.
+Any additional owner library documents need to be identified by title
+and revision before their use can be claimed.
+
+Adopted Local AI governance index and links to the two approved files
+https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/README.md
+
+LBT development and validation workflow
+https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/docs/CONTRIBUTING.md
+LBT architecture and interruption policy
+https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/docs/ARCHITECTURE.md
+LBT test specification and measurement conventions
+https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/docs/TEST_SPECIFICATION.md
+LBT report contract
+https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/docs/REPORT_SCHEMA.md
+LBT sustained workload monitor and pressure readers
+https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/sustained_workloads.py#L39
+https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/core_workloads.py#L61
+R1 living handoff monitoring effort
+https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/89c2e65370f4cbf8e0297a3f73de00ef01e00729/CODEX_HANDOFF_R1_NATIVE_INSTALL.md#side-effort--lightweight-host-monitoring
