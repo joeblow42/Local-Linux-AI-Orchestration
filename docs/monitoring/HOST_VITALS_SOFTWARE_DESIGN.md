@@ -122,3 +122,16 @@ started and stopped from the unprivileged account. All 14 tests passed,
 including backward-compatible configuration and exact sudo command scope.
 Next action is a bounded operating run with journal access, backup, and
 heartbeat enabled.
+
+**Increment 6 · Active basement capture · December 5, 2026.** Baseline
+`dcbf63c`. Started a one-hour foreground capture under a transient user
+unit. The local operating JSON enables five-second samples, passive SSH
+backup to `bodhi-basement@basement:/mnt/backups`, ten-second laptop
+heartbeats, and the opt-in kernel journal reader. At the initial health
+check the operator owned the collector and SSH client, and only the
+journal reader used sudo. The run reported kernel events as available.
+The passive receiver held three samples and one heartbeat with the same
+run ID and no sequence gaps. All four live R1 health endpoints returned
+HTTP 200. This verifies startup and initial delivery. Completion and
+one-hour qualification remain pending until the final records are checked.
+The operating JSON and raw runtime logs are retained on the owner hosts.
