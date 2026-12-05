@@ -6,7 +6,10 @@ The owner will run the original Release 1 installer and perform the interactive 
 
 ## Owner direction on local file access
 
-**December 4, 2026.** The owner states that every computer on this network belongs to them. Files kept on those computers and the owner's network shares require no special file protections. Do not make encryption, private directory modes, or restricted ownership a prerequisite for local work or off-disk backups. The owner wants to discuss and agree on durable rules before codifying any further requirements.
+**December 4, 2026.** The owner states that every computer on this network belongs to them. Files kept on those computers and the owner's network shares require no special file protections. Do not make encryption, private directory modes, or restricted ownership a prerequisite for local work or off-disk backups. The following standing rules apply.
+
+- The owner controls both `cat` and `none`. Give `cat` read and write access to files and read, write, and traversal access to directories throughout `/home/none`, including hidden application and account data. If an object under `/home/none` is inaccessible to `none`, make it owned by `none` and verify access for both accounts. Preserve execution semantics for files and verify effective access, including ancestor traversal.
+- GitHub is the only authorized external publication destination. In-scope GitHub publication does not require separate approval. The repository's existing evidence handling directions govern which materials are included in routine project publication.
 
 ## Sources and controlling decisions
 
@@ -313,7 +316,7 @@ Both PRs include local archive paths, verified transcript hashes, independent ev
 - The owner owns every computer on this network and requires no special file protections for files kept there. Use the owner's off-disk backup share without requiring encryption or mode 0700. Preserve backup integrity and verify restored data. The share passed a disposable write, rename, and read probe. The separate ext4 restore directory passed filesystem checks.
 - Assign the preserved checkpoint directory to `none` and correct `cat` access to `none` directories and files. The checkpoint is currently `root:root` and the existing path also needs ancestor traversal for `none`. The owner can run a privileged command or authorize a privileged execution route. Surface such blockers promptly with the exact scope.
 - The owner requested a separate proposal to retire the root-only Docker deployment and run Docker under the operator account. Keep this migration separate from the E15 rehearsal. [Draft PR #8](https://github.com/joeblow42/Local-Linux-AI-Orchestration/pull/8).
-- Discuss durable local access rules with the owner before committing further policy. E15 remains open pending verified R1 backup, independent restore, direct and delegated chat, and restart.
+- Apply the standing access and publication rules above. E15 remains open pending verified R1 backup, independent restore, direct and delegated chat, and restart.
 
 ### Closeout and authority boundaries
 
