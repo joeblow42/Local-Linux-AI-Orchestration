@@ -9,24 +9,27 @@
     "duration_seconds": 3600,
     "output_directory": "./host-vitals-results",
     "sync_interval_seconds": 30,
-    "log_max_bytes": 16777216
+    "rotation": {
+      "max_segment_bytes": 4194304,
+      "max_segments": 4,
+      "max_total_bytes": 16777216
+    }
   },
-  "observer": {
+  "remote_backup": {
     "enabled": false,
-    "launch_ssh": {
+    "ssh": {
       "host": null,
       "username": null,
       "port": null,
-      "connect_timeout_seconds": 5
+      "connect_timeout_seconds": 5,
+      "write_timeout_seconds": 3
     },
-    "remote_output_directory": null,
-    "remote_log_max_bytes": 4194304,
-    "probe_ssh": {
-      "host": null,
-      "username": null,
-      "port": null,
-      "interval_seconds": 10,
-      "deadline_seconds": 3
+    "output_directory": null,
+    "sync_interval_seconds": 30,
+    "rotation": {
+      "max_segment_bytes": 1048576,
+      "max_segments": 4,
+      "max_total_bytes": 4194304
     }
   }
 }
