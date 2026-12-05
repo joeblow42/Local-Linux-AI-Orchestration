@@ -120,7 +120,7 @@ The package document and checklist under `docs/package/` reflect the earlier pla
 | E13 | Direct Qwen and delegated three-stage original-chat delivery, actual versions and settings: PENDING | Operator tests and sanitized correlation |
 | E14 | R1 restart/reboot boot IDs, activation, network restrictions and repeated inference: PENDING | Separate post-install reboot evidence |
 | E15 | **PASS — backup, isolated restore, and restored restart.** See E15 recovery witness below. | Recovery procedure after successful install |
-| E16 | **PENDING (repository references resolved).** The pinned roadmap and [RP-14 trace](verification/local_ai/20261116/RP14_R1_ENGINEERING_EVIDENCE_TRACE_CANDIDATE_20261121.csv) preserve 104 R1 requirement rows. Use the [26-oracle index](verification/local_ai/20261116/RP04_26_ORACLE_SCOPE_INDEX_CANDIDATE_20261116.csv) to reconcile approved criteria and dispositions. No installed FAT evidence or owner acceptance has been recorded for this run. | Resolve authority before formal FAT; reconcile at closeout |
+| E16 | **IN PROGRESS — evidence collected, formal authority open.** See E16 evidence and decisions below. | Resolve criteria, remaining cases, independent review and owner acceptance |
 | E17 | **PENDING closeout.** This kickoff checkpoint is in the history of the `docs/r1-native-install-execution` branch. Resolve the commit from this file’s branch history. Resume the read-only target inventory when the execution context and source checkout are accessible. | GitHub checkpoint at closeout |
 
 ### Account access follow-up
@@ -325,6 +325,18 @@ Both PRs include local archive paths, verified transcript hashes, independent ev
 Started the four restored services in private mount and loopback-only network namespaces. The rehearsal used the installed R1 package launch functions and the pinned local Bifrost image filesystem with restored data. Direct Qwen and delegated chat passed through Open WebUI. Delegated delivery persisted across a restart of the restored services, and both paths passed again after restart. Live R1 service and container identities matched before and after. The retained archive, restore tree, and local rehearsal logs are indexed in the operator's E15 reconciliation record. The final installer media, existing G1 backups, and development folders were preserved.
 
 **Next gate.** Resolve E16 formal FAT authority and criteria. This recovery witness covers E15.
+
+### E16 evidence and decisions
+
+**December 4, 2026.** Reconciled the 104-row R1 requirements trace and the 26 original oracle identities, including 18 R1, one conditional R1, six deferred R2 and one deferred R3. The approved planning dispositions establish release scope. The exact G-R/G-A baseline and oracle predicates remain at their candidate status. No formal oracle statuses were promoted.
+
+- Verified installed `localai-home 0.1.0~r1.12` with clear package verification and package audit.
+- On the isolated E15 restore, missing and invalid Bifrost virtual keys returned HTTP 401 and an unapproved Ollama alias returned HTTP 403. The independent Ollama log showed zero completion calls for all three denials. The authorized local SSE request produced expected content, stop reason and terminal event with an observed Ollama call (F02, F09, F11, F15 and F16 evidence).
+- Stopping only the isolated Ollama process produced Bifrost HTTP 502 in a loopback-only namespace. Inference recovered after restarting isolated Ollama. Live service and container identities matched before and after (F15 and roadmap outage witness).
+- A truncated copy of the E15 archive was rejected before the restore destination was published. The E15 archive remained intact (F22 negative witness).
+- The local E16 evidence record maps all 26 identities, open coverage and local evidence locations. E13–E15 evidence remains available for review.
+
+Owner decisions remain on the controlled criteria and whether the existing-base offline run and same-HP isolated restore are acceptable deviations from the clean-base and clean-host criteria. Remaining applicable cases, independent review and final owner acceptance are open.
 
 ### Closeout and authority boundaries
 
