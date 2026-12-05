@@ -2,7 +2,14 @@
   "schema_version": "1.0",
   "host": {
     "label": "HP LocalAI laptop",
-    "metric_groups": ["cpu", "thermal", "memory", "storage", "graphics", "kernel_events"]
+    "metric_groups": [
+      "cpu",
+      "thermal",
+      "memory",
+      "storage",
+      "graphics",
+      "kernel_events"
+    ]
   },
   "collection": {
     "interval_seconds": 5,
@@ -30,6 +37,10 @@
       "max_segment_bytes": 1048576,
       "max_segments": 4,
       "max_total_bytes": 4194304
+    },
+    "heartbeat": {
+      "enabled": false,
+      "interval_seconds": 10
     }
   }
 }
