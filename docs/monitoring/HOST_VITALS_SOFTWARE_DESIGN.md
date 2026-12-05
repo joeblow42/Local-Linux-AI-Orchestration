@@ -63,3 +63,17 @@ thermal, memory, storage, and graphics data, including i915 frequency and
 eDP/HDMI connector states. This advances HVM-02. Journal capture, failure
 isolation for stalled sampling, and measured overhead are pending.
 Next action is the local event stream and passive SSH backup.
+
+**Increment 3 · Journal and passive backup · December 5, 2026.** Baseline
+`af42c8e`. Twelve tests passed. A stalled sensor produced continuing
+heartbeats and no sample, a blocked receiver left local sample writes
+operational, and a truncated stream preserved its last complete record.
+The fixtures checked disabled heartbeats, SSH host-key checking options,
+missing remote output, and sanitized journal categorization. Passwordless
+SSH to `bodhi-basement@basement` with the existing host key passed. A real
+SSH run to a disposable receiver retained eight synthetic samples and three
+heartbeats with matching run ID, final acknowledged sequence, and no gaps.
+The configured `/mnt/backup` is absent on the basement host. Durable
+receiver installation and operational backup were outside that disposable
+run. Leave production backup disabled. Next action is measured local host
+qualification. [Operator guide](README.md)

@@ -35,10 +35,18 @@ class RunWriter:
         self.index = 0
         self.file = None
         self.current = None
+        self.directory_dirty = True
 
     def sync(self):
         if self.file is not None:
             os.fdatasync(self.file.fileno())
+        if self.directory_dirty:
+            directory = os.open(self.path, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+            self.directory_dirty = False
         self.last_sync = time.monotonic()
 
     def close(self):
@@ -71,11 +79,13 @@ class RunWriter:
                or self.total + length > limits.max_total_bytes):
             path, size = self.parts.popleft()
             path.unlink()
+            self.directory_dirty = True
             self.total -= size
         if rotate:
             self.index += 1
             self.current = self.path / f"part-{self.index:08}.jsonl"
             self.file = self.current.open("xb", buffering=0)
+            self.directory_dirty = True
             self.size = 0
 
         written = self.file.write(data)
@@ -109,7 +119,11 @@ def read_summary(path):
                         raise ValueError
                     sequence = record["sequence"]
                     kind = record["kind"]
-                    if type(sequence) is not int or sequence < 1 or not isinstance(kind, str):
+                    if (type(sequence) is not int or sequence < 1 or not isinstance(kind, str)
+                            or not isinstance(record["utc"], str) or not isinstance(record["run_id"], str)
+                            or not RUN_ID.fullmatch(record["run_id"]) or not isinstance(record["payload"], dict)):
+                        raise ValueError
+                    if kind == "outcome" and not isinstance(record["payload"].get("status"), str):
                         raise ValueError
                     if last and (sequence <= last["sequence"] or record["run_id"] != last["run_id"]):
                         raise ValueError
