@@ -10,3 +10,7 @@ The owner approved and adopted the v2.3 pair for Local AI Development. Use these
 The [structural move review](../edits/GOVERNANCE_V2_2_STRUCTURAL_MOVE_REVIEW.md) maps the material moved from the Standard to the Guide. The [correction record](../edits/GOVERNANCE_V2_3_REVIEW_CORRECTIONS.md) traces the independent-review findings and bookmark verification. The approved files preserve the reviewed engineering clauses with updated status labels and companion references.
 
 The approved v2.1 files and both review draft pairs remain in [version history](https://github.com/joeblow42/Local-Linux-AI-Orchestration/tree/4d3307bbfb5566f1c14f6fef40f487597459ccf8/docs/governance). Previous review records retain their original authority and evidence. Only the approved v2.3 pair is current. Adoption leaves the Local AI requirements and interface baselines, clean-host FAT, and product acceptance at their recorded states.
+
+## Proposed v3.0 under review
+
+The [v3.0 Standard draft](AI_Assisted_Software_Engineering_Governance_Standard_v3_0_DRAFT.odt) and [v3.0 Guide draft](Software_Development_Roadmap_Planning_and_Execution_Guide_v3_0_DRAFT.odt) are proposals and are not adopted. The [formal review handoff](V3_0_FORMAL_REVIEW_HANDOFF.md) defines the review. The [red-team review](V3_0_RED_TEAM_REVIEW.md) assessed the pair at commit `0061386` and recommends adoption after four blocker edits. Adoption remains an owner decision, and the v2.3 pair stays current until then.
