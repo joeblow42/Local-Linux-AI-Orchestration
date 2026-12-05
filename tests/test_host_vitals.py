@@ -64,6 +64,57 @@ class FixtureCase(unittest.TestCase):
         stat.write_text("cpu 1 1 1 1 1\n")
         self.assertEqual(sampler.cpu()["utilization"]["status"], "unavailable")
 
+    def test_memory_rates_and_thermal_package_deduplication(self):
+        def write(name, value):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(value)
+
+        write("meminfo", "MemAvailable: 4096 kB\nSwapTotal: 2048 kB\nSwapFree: 1024 kB\n")
+        write("vmstat", "pswpin 10\npswpout 20\n")
+        write("class/hwmon/hwmon0/name", "coretemp")
+        write("class/hwmon/hwmon0/temp1_label", "Package id 0")
+        write("class/hwmon/hwmon0/temp1_input", "47250")
+        for number in range(2):
+            base = f"devices/system/cpu/cpu{number}"
+            write(f"{base}/topology/physical_package_id", "0")
+            write(f"{base}/thermal_throttle/package_throttle_count", "7")
+        times = iter((10, 12, 14))
+        sensor = Sensors(proc=self.root, sys=self.root, clock=lambda: next(times))
+        first = sensor.memory()
+        self.assertEqual(first["gauges_bytes"]["value"]["MemAvailable"], 4194304)
+        self.assertIsNone(first["swap_pages_per_second"])
+        write("vmstat", "pswpin 14\npswpout 26\n")
+        self.assertEqual(sensor.memory()["swap_pages_per_second"], {"pswpin": 2, "pswpout": 3})
+        write("vmstat", "pswpin 1\npswpout 1\n")
+        self.assertIsNone(sensor.memory()["swap_pages_per_second"])
+        thermal = sensor.thermal()
+        self.assertEqual(thermal["temperatures"][0]["celsius"]["value"], 47.25)
+        self.assertEqual(len(thermal["package_throttles"]), 1)
+        self.assertEqual(thermal["package_throttles"][0]["count"]["value"], 7)
+
+    def test_drm_identity_and_no_fixed_card_number(self):
+        root = self.root / "class/drm"
+        card = root / "card3"
+        device = self.root / "pci/0000:00:02.0"
+        driver = self.root / "drivers/i915"
+        for path in (card, device, driver, root / "card3-eDP-1"):
+            path.mkdir(parents=True)
+        (card / "device").symlink_to(device)
+        (device / "driver").symlink_to(driver)
+        (card / "gt_cur_freq_mhz").write_text("700")
+        status = root / "card3-eDP-1/status"
+        status.write_text("connected")
+        sensor = Sensors(proc=self.root, sys=self.root)
+        gpu, = sensor.graphics()["devices"]
+        self.assertEqual(gpu["device"]["value"], "0000:00:02.0")
+        self.assertEqual(gpu["driver"]["value"], "i915")
+        self.assertEqual(gpu["frequency_mhz"]["value"], 700)
+        self.assertEqual(gpu["connectors"]["eDP-1"]["value"], "connected")
+        status.unlink()
+        self.assertEqual(sensor.graphics()["devices"][0]["connectors"]["eDP-1"]["reason"], "missing")
+        self.assertEqual(sensor.sample(("cpu",))["cpu"]["value"]["ticks"]["reason"], "missing")
+
     def test_rotation_boundary_total_and_unrelated_file(self):
         records = [fixture_record(i) for i in range(1, 6)]
         size = len(encode(records[0]))

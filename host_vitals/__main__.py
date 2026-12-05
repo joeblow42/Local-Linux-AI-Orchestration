@@ -21,7 +21,7 @@ def collect(config, stopped):
     run_id = uuid4().hex
     boot_id = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     config.output.mkdir(parents=True, exist_ok=True)
-    sensors = Sensors()
+    sensors = Sensors(storage=config.output)
     start = time.monotonic()
     sequence = 0
     with RunWriter(config.output, run_id, config.rotation, config.sync_interval) as writer:

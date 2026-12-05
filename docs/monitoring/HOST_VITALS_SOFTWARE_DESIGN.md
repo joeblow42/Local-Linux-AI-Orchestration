@@ -53,3 +53,13 @@ invalid configuration, a partial final line and interior corruption. This is
 developer verification for scoped HVM-01 through HVM-03. Independent review and
 the remaining cases are open. Next action is to add the thermal, memory,
 storage and graphics readers.
+
+**Increment 2 · Host sensor readers · December 5, 2026.** Baseline `4a93f34`.
+Seven tests passed. New fixture expectations include byte conversion, swap
+rates of 2 and 3 pages per second with a reset, one throttle reading for two
+CPUs in one package, a 47.25 °C package sensor, and a test i915 device at
+`card3` with connector disappearance. A read-only HP sample returned CPU,
+thermal, memory, storage, and graphics data, including i915 frequency and
+eDP/HDMI connector states. This advances HVM-02. Journal capture, failure
+isolation for stalled sampling, and measured overhead are pending.
+Next action is the local event stream and passive SSH backup.
