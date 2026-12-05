@@ -7,11 +7,10 @@ December 5, 2026 · Draft for review
 Design a simple, active Linux monitor that can run throughout Local AI
 testing and leave a usable record after a display freeze or forced
 shutdown. It should capture CPU, thermal, memory, storage and graphics
-indicators without generating a benchmark workload. An optional
-observer started by the monitor on the basement computer should record whether
-the laptop still responds over SSH. An operator should be able to align
-those observations with a test or an incident and decide what to
-investigate next.
+indicators without generating a benchmark workload. An optional passive receiver on the basement computer should keep a
+second, bounded copy of the records streamed by the laptop. An operator
+should be able to align the preserved records with a test or incident
+and decide what to investigate next.
 
 The immediate target is the HP laptop running Bodhi Linux 7 with an
 Intel i7-1355U and the i915 graphics driver. One incident left the screen
@@ -32,11 +31,10 @@ five seconds. An explicit duration bounds a run; the proposed default
 is one hour, with an operator-selectable duration. Ctrl+C and SIGTERM
 stop collection and finalize the run where possible. Start a fresh run
 after interruption. The operator supplies or selects an existing
-results directory on writable local storage. When SSH observation is
-enabled, the laptop process starts the observer over SSH on the basement
-computer. The observer writes a second bounded log to the configured
-basement directory and continues independently if the launch connection
-or laptop drops.
+results directory on writable local storage. When remote backup is enabled, the laptop process opens one
+configurable SSH session and streams copies of its records to a passive
+receiver on the basement computer. That computer collects no sensor
+data and never probes the monitored laptop.
 
 Use Python 3.10 or newer and the standard library for core collection.
 Read the kernel's existing counters through procfs and sysfs. Use
@@ -51,11 +49,11 @@ source is absent or inaccessible.
 Illustrative operator workflow and provisional CLI
 
   vitals collect --config host-vitals-config.json
-  vitals summarize RUN_DIR [--observer OBSERVER_RUN_DIR]
+  vitals summarize RUN_DIR [--backup BACKUP_RUN_DIR]
 
 The summary command reads existing records without reacquiring data.
-For the first HP session, enable the observer in JSON once the basement
-account, location, and SSH paths are configured. The monitor starts it.
+For the first HP session, enable remote backup in JSON once the basement
+account, location, and SSH paths are configured. The monitor opens the backup stream.
 Collect a
 baseline while live R1 is up and the restored instance is idle, then
 run one isolated inference workload at a time. Enter UTC test start,
@@ -123,58 +121,46 @@ operator-initiated, read-only capture before reboot if SSH is still
 working and permissions allow. A reboot can remove the evidence.
 A panel or cable fault may corrupt pixels without a kernel event.
 
-4. Remote observer and correlation
+4. Passive SSH backup and correlation
 
-The laptop starts the basement observer through the configured SSH
-connection. Resolve the connection with an existing SSH host entry
-or an explicit host, username and port. The basement username and
-log location are to be determined. The remote worker must be installed
-before collection and launches independently of the SSH connection,
-with an explicit duration bound and a run ID shared with the local
-sampler. Capture its startup acknowledgement and log path. One
-failed launch becomes a visible partial result and local sampling
-continues. Do not retry indefinitely or start duplicate workers for
-one run. A clean local stop may request a remote stop by run ID;
-the remote deadline handles shutdowns where that request cannot arrive.
+The laptop opens an outbound SSH session to a receiver on the basement
+computer. Configure an existing SSH alias or an explicit host, username
+and port. The username and remote directory are to be determined.
+Use existing host key verification and credentials. The receiver reads
+the incoming record stream and writes it locally. It initiates no SSH
+connection back, sends no probes, and produces no independent heartbeat.
+It closes and finalizes what it has received at end of input, when the
+connection closes, or when its configured session limit is reached.
 
-The basement observer probes the laptop over SSH and keeps the
-second bounded log locally on the basement computer. This is a
-reachability record. It remains useful after the laptop stops logging.
-The two directions use independently configurable SSH settings:
-laptop to basement for launch, basement to laptop for probes.
-Use batch mode, existing trusted host keys and operator accounts.
-A successful probe runs only a small remote command, such as reading
-boot ID and uptime, and returns no application data. Apply a process
-deadline of three seconds by default, avoid overlapping probes, and
-record observer UTC, sequence, latency and outcome. Distinguish refusal,
-timeout, authentication and host-key failures where SSH provides enough
-evidence. Never install SSH credentials or relax host key checking.
+Send the same run ID, sequence numbers, timestamps and records used in
+the local log. Record which complete sequence numbers reached the
+backup; a missing tail may reflect an SSH or laptop failure and does
+not distinguish between them. Use a bounded send queue and configurable
+connect and write deadlines. Always write locally first. If the backup
+becomes unwritable or unreachable, stop that backup stream and record
+the reason locally. The foreground sampler continues without waiting
+for the remote writer. The first version needs no automatic reconnect
+or backfill. The backup reader must handle an incomplete last record
+and recover the complete records already written.
 
 Configuration contract
 
-Use one versioned JSON document, with an example supplied alongside
-this plan. Put the monitored host label, enabled metric groups, sample
-interval, rotation, log budgets, sync interval and run duration there.
-Put observer enablement, SSH launch settings, reverse probe settings,
-basement log location and observer cadence/deadline in the same file.
-Allow separate configurations for different laptops. Keep passwords
-and key material out of the file; use existing SSH configuration.
-Reject unknown keys, nonpositive durations or bounds, invalid ports,
-and a probe deadline at or above the probe interval. Validate required
-fields when observation is enabled. Null means the owner has not
-selected a value. An optional SSH alias may supply a username or port
-through existing SSH config. Disabled metric groups are distinct from
-unsupported or failed measurements. Record effective nonsecret settings
-in each session so a run can be reproduced.
+Use one versioned JSON document. Configure host label, metric groups,
+measurement interval, run duration, local output directory and sync
+interval. Configure the outbound SSH destination, connection and write
+deadlines, basement output directory and its independent sync interval.
+For each destination, configure rotation by maximum segment size,
+maximum retained segments and maximum total bytes. Rotate before
+exceeding the segment limit. Retire the oldest closed segments created
+by that run while enforcing both retention bounds. Declare whether
+limits include the current segment; the proposed limits do. Reject a
+single record larger than the segment limit and expose that condition.
 
-Align host and observer streams by UTC, accounting for clock skew and
-probe round-trip time. Use boot ID to separate sessions across reboot
-and monotonic offsets to preserve timing within each run. Record time
-uncertainty in the summary when clocks cannot be aligned confidently.
-An SSH response during visible corruption shows that the tested host
-and login path were still responsive. A failed probe could reflect a
-network or SSH failure as well as a wider host freeze. A missing local
-sample alone could reflect delayed scheduling, I/O or loss of power.
+Reject unknown keys, invalid ports, nonpositive bounds, and a segment
+size greater than the associated total limit. Validate remote fields
+when backup is enabled. Null marks a destination choice still open;
+an SSH alias may resolve the username or port from existing SSH
+configuration. Record the effective nonsecret parameters with each run.
 
 5. Data model, storage and recovery after interruption
 
@@ -196,9 +182,10 @@ counters alongside derived rates where useful to verify calculations.
 Use monotonic deadlines, skip missed ticks and record the gap rather
 than issuing a burst of samples after a stall.
 
-Initial storage proposal: bound samples plus retained event files to
-16 MiB per host run. Start a new segment at a documented size and
-remove only the oldest segments created and tracked by that run.
+Initial storage proposal: retain at most 16 MiB per local run and
+4 MiB per basement backup run. The JSON example gives each destination
+its own segment size, retained segment count, and total byte cap.
+Remove only the oldest closed segments created and tracked by that run.
 Use independent bounds for event rate and event size so a journal
 burst cannot crowd out current metrics. Validate output paths and
 refuse unsafe destinations; surface low space or write failures.
@@ -206,7 +193,7 @@ Flush application buffers after each sample. Evaluate a periodic
 durable sync, initially every 30 seconds plus graceful stop. Measure
 its incremental I/O impact and expose the configured policy. An
 abrupt shutdown can lose recent buffered samples even with syncing;
-the second-host log covers that gap independently.
+the basement log preserves the complete records it received and flushed.
 
 Read an interrupted run without requiring finalization. Report its
 last complete record, missing footer and any incomplete final line.
@@ -253,15 +240,14 @@ B. Build foreground collection and report-only summary. Test interrupted
    rotation, skipped ticks and Ctrl+C. Demonstrate that a disposable
    process kill preserves earlier completed records. Keep tests away
    from live system files and avoid pulling the power on the HP.
-C. Add optional journal and SSH readers. Exercise journal denial and
-   bursts, SSH success, timeout, refusal and authentication failures,
-   a changed boot ID, and timestamp skew. Use a controlled local test
-   peer or fixtures rather than disrupting the laptop.
-   Demonstrate that losing the launch SSH connection and a simulated
-   laptop outage leave the basement worker logging until its deadline.
-   Verify one shared run ID, separate path and size bounds, and no
-   duplicate worker after a repeated launch request. Exercise JSON
-   validation for missing, null, invalid and disabled configuration.
+C. Add optional journal capture and SSH backup. Exercise journal denial
+   and bursts, SSH authentication failure, timeout, remote disk full and
+   a blocked receiver. Simulate a dropped connection and a truncated
+   final record. Verify a shared run ID, correct sequence numbers, and
+   preserved completed records. Verify the local sampler continues and
+   the receiver never initiates contact with the laptop. Exercise the
+   independent size, segment count and total-byte rotation limits.
+   Verify JSON validation for missing, null, invalid and disabled settings.
 D. Qualify on Bodhi 7 and a second Linux environment if available.
    Start with a baseline without collection and a matched baseline
    with collection. Repeat with one representative inference workload
@@ -280,7 +266,7 @@ Proposed qualification targets, subject to measurement and review:
 local sampler uses less than 0.5% of one logical CPU on average,
 under 32 MiB resident memory, and stays within the configured output
 bound during a one-hour run. Report optional journal and remote
-observer costs separately. Compare representative inference latency
+backup costs separately. Compare representative inference latency
 with and without the monitor and report the observed variation;
 do not infer negligible impact before measuring it. If targets are
 missed, identify the expensive source, reduce its read frequency or
@@ -290,8 +276,8 @@ make it optional, then repeat the measured comparison.
 
 Use five-second sampling, a bounded foreground session and a local
 line-oriented log as initial design choices. The same run can start a
-bounded basement observer from JSON. Basement account, directory and
-SSH endpoints remain deployment inputs. Validate the durable
+bounded passive basement backup from JSON. Basement account, directory and
+SSH endpoint remain deployment inputs. Validate the durable
 sync interval, storage bound and overhead targets before making them
 defaults in LBT. Keep remote observation optional. Linux graphics
 coverage starts with i915 and generic DRM connector states; any
