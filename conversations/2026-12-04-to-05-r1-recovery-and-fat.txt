@@ -493,3 +493,184 @@ no, just review the LBT for useful code to reuse.
 --- 2026-12-05T08:10:13.224Z · User ---
 
 lol I mean do everything I had asked but just review not use all of it.
+
+--- 2026-12-05T08:11:03.768Z · Codex ---
+
+I archived 61 user-visible messages from the opening R1 request through your clarification in the [LocalAI conversation record](/home/cat/Documents/github/Local-Linux-AI-Orchestration/conversations/2026-12-04-to-05-r1-recovery-and-fat.txt). I explicitly staged the file because `conversations/` is ignored, committed it as `4fbbd4d`, and merged it into local `main` as `f6c44e7`. It was not pushed to GitHub.
+
+**LBT has useful monitoring code.** I’d reuse two small pieces for an E16 monitor:
+
+- The sensor discovery and counter-reading code records CPU utilization, temperature, frequency, and thermal throttling. For E16, I’d sample every five seconds and append each reading to disk. LBT’s benchmark monitor samples as often as every quarter second and accumulates readings in memory, where they could be lost in a hard shutdown. [LBT thermal monitor](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/sustained_workloads.py#L39)
+- The pressure reader works for CPU, memory, and I/O. It can help distinguish CPU contention from memory or storage stalls. It reads existing kernel counters and can run independently of LBT’s benchmark workloads. [LBT pressure reader](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/core_workloads.py#L61)
+
+**The black screen with a ribbon of corrupted pixels puts the graphics and display path higher on the list.** CPU saturation could have contributed to sluggishness, but the display artifact alone gives no basis for predicting CPU failure. If it recurs, check SSH from another computer and, if available, compare the laptop panel with an external display. If SSH still responds, the OS is alive. If only the laptop panel is affected, that narrows the investigation toward the internal display path. [Linux Intel graphics diagnostics](https://docs.kernel.org/6.2/gpu/i915.html)
+
+I reviewed the LBT source only. No benchmark ran and no monitoring code was installed.
+
+--- 2026-12-05T08:14:13.612Z · User ---
+
+Update the handoff with the addition of the side effort to have active but non-intrusive monitoring.
+
+--- 2026-12-05T08:14:15.855Z · Codex update ---
+
+I’ll add the monitoring side effort to the living handoff, including what to sample and how to keep it lightweight during E16.
+
+--- 2026-12-05T08:14:46.101Z · Codex ---
+
+I added and verified the [lightweight host monitoring side effort in the living handoff](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/4a90118a849ede6924ba5b2881e9f26fabd27c23/CODEX_HANDOFF_R1_NATIVE_INSTALL.md#side-effort--lightweight-host-monitoring).
+
+The plan calls for five-second samples of CPU load, temperature, throttling, memory, swap, and I/O in a bounded local log. It identifies the read-only LBT code to reuse and includes an optional SSH heartbeat from another computer to help distinguish a display freeze from a system-wide lockup.
+
+Monitoring setup and overhead verification remain pending.
+
+--- 2026-12-05T08:16:13.733Z · User ---
+
+Can you also monitor video health?
+
+--- 2026-12-05T08:16:16.209Z · Codex update ---
+
+I’ll check which graphics signals the laptop exposes and add those to the monitoring plan.
+
+--- 2026-12-05T08:16:36.336Z · Codex ---
+
+Yes. I verified that the laptop uses Intel’s `i915` driver and exposes GPU frequency, internal and HDMI display connection status, and a graphics error-state interface. I added these to the [monitoring plan in the living handoff](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/89c2e65370f4cbf8e0297a3f73de00ef01e00729/CODEX_HANDOFF_R1_NATIVE_INSTALL.md#side-effort--lightweight-host-monitoring).
+
+The plan pairs lightweight graphics samples and kernel events such as GPU hangs, resets, and display link errors with the remote SSH heartbeat. That can help distinguish a graphics failure from a system-wide freeze. A panel or cable fault can still produce visible corruption without a kernel event.
+
+Monitoring setup is still pending.
+
+--- 2026-12-05T08:22:16.817Z · User ---
+
+Create a very detailed and through description of a proposed but simple tool that provides the functionality you described.  Consider this a engineering project plan that will be used to develop according to the LBT standard.  I may include what ever is new into the LBT.  Summarize what I am asking for.
+
+Yes. I verified that the laptop uses Intel’s `i915` driver and exposes GPU frequency, internal and HDMI display connection status, and a graphics error-state interface. I added these to the [monitoring plan in the living handoff](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/89c2e65370f4cbf8e0297a3f73de00ef01e00729/CODEX_HANDOFF_R1_NATIVE_INSTALL.md#side-effort--lightweight-host-monitoring).
+
+The plan pairs lightweight graphics samples and kernel events such as GPU hangs, resets, and display link errors with the remote SSH heartbeat. That can help distinguish a graphics failure from a system-wide freeze. A panel or cable fault can still produce visible corruption without a kernel event.
+
+--- 2026-12-05T08:22:20.662Z · Codex update ---
+
+I’ll check LBT’s engineering and test conventions, then write a detailed plan for a small standalone monitor that can be considered for LBT integration later.
+
+--- 2026-12-05T08:23:36.770Z · Codex ---
+
+You’re asking for an **engineering plan for a simple Linux monitor** that records what the laptop was doing before a display glitch or lockup. It should run quietly alongside LocalAI, preserve useful evidence after a forced shutdown, and optionally let a second computer record whether the laptop still responds over SSH. You want it developed according to LBT’s engineering and validation conventions so you can decide later which parts to incorporate into LBT.
+
+I wrote the [Host Vitals Monitor Engineering Plan](/home/cat/cat-config-handoff.xcl53ouj/HOST_VITALS_MONITOR_ENGINEERING_PLAN.txt). It covers:
+
+- **What to measure:** CPU load and contention, temperature and throttling, memory and swap, storage pressure, Intel graphics frequency, display connector state, and relevant kernel events.
+- **How to preserve and interpret evidence:** bounded local logs, timestamps that can be aligned with a separate SSH observer, and recovery of readable records after an interrupted run.
+- **What to reuse from LBT:** the sensor and counter readers, plus pressure parsing. The monitor runs independently of LBT’s benchmark workloads.
+- **How to develop and qualify it:** staged implementation, fixtures for failure cases, real-host checks, and measurable overhead targets before using it during E16.
+
+The plan proposes five-second sampling and a foreground process as starting points. It also explains what the evidence can establish: an SSH response during a black screen confirms the host is still responsive, while graphics counters alone can’t identify a panel or cable fault. This is a design proposal. No monitor was installed or run.
+
+--- 2026-12-05T08:38:15.068Z · User ---
+
+1. How to preserve and interpret evidence: bounded local logs, timestamps that can be aligned with a separate SSH observer, and recovery of readable records after an interrupted run.
+   1. The process will start an ssh session in a configurable manner, the session will provide a second bounded log file on the basement computer, username \<tobedetermined>. location \<tobedetermined>.
+2. What standard document(s) from my library of documents are you using for development?  Ask if you do not know what I mean.
+3. place configurable items in a json file, such as the rate of measurements, which systems are monitored, the SSH parameters, etc, ask if you are uncertain what I mean.
+4. update all files, merge and commit
+
+--- 2026-12-05T08:38:18.663Z · Codex update ---
+
+I’ll revise the plan so the monitor launches a configurable SSH observer on the basement computer, add a JSON configuration template, and check which development standards I can verify before committing the changes.
+
+--- 2026-12-05T08:39:45.604Z · Codex ---
+
+The revised plan has the laptop monitor **start an independent observer on the basement computer over SSH**. The observer writes a second bounded log on the basement computer and keeps probing the laptop if the original SSH session drops. The basement username and log directory are still to be determined.
+
+The [JSON configuration example](/home/cat/Documents/github/Local-Linux-AI-Orchestration/docs/monitoring/host-vitals-config.example.json) holds the sampling rates, enabled measurements, log limits, and SSH settings in both directions. I validated the JSON and left the observer disabled until the connection details are set.
+
+**Development standards.** The [engineering plan](/home/cat/Documents/github/Local-Linux-AI-Orchestration/docs/monitoring/HOST_VITALS_MONITOR_ENGINEERING_PLAN.txt) applies your **AI-Assisted Software Engineering Governance Standard v2.3** and its companion **Software Development Roadmap Planning and Execution Guide v2.3**. I verified both against the [adopted Local AI governance index](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/README.md). The plan also uses LBT’s development, test, and reporting conventions for possible integration. Are there additional documents in your library that should govern development or LBT integration?
+
+I committed the plan and JSON example in `7e0f354` and merged them into local `main` in `56abc2a`. I also updated the [living handoff on GitHub](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/f0ac103c02c4e5e37f29a888c614ad38b32dc36c/CODEX_HANDOFF_R1_NATIVE_INSTALL.md#side-effort--lightweight-host-monitoring). Local `main` was not pushed.
+
+--- 2026-12-05T08:46:07.101Z · User ---
+
+keeps probing the laptop: the second laptop is a passive backup log
+log limits: and log rotation parameters
+
+--- 2026-12-05T08:46:09.805Z · Codex update ---
+
+I’ll revise the plan and handoff so the basement computer only receives backup log records. I’ll also add explicit rotation settings for both logs.
+
+--- 2026-12-05T08:47:11.961Z · Codex ---
+
+The basement computer is now specified as a **passive backup log receiver**. The monitored laptop opens the SSH session and streams a copy of its records. The basement computer writes what it receives. It does not probe the laptop or send heartbeats. If the SSH stream drops, local logging continues.
+
+The [JSON example](/home/cat/Documents/github/Local-Linux-AI-Orchestration/docs/monitoring/host-vitals-config.example.json) now sets independent rotation limits for each destination: maximum segment size, retained segment count, and total bytes.
+
+I updated the [engineering plan](/home/cat/Documents/github/Local-Linux-AI-Orchestration/docs/monitoring/HOST_VITALS_MONITOR_ENGINEERING_PLAN.txt) and [living handoff](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/6b6da1ee544ef62106abbd534915cab3d35f42ad/CODEX_HANDOFF_R1_NATIVE_INSTALL.md#side-effort--lightweight-host-monitoring). The plan and JSON changes were committed in `aeb1b0c` and merged into local `main` in `07b9502`.
+
+--- 2026-12-05T08:49:03.454Z · User ---
+
+send heartbeats, I think this could be useful, honest opinion.
+
+--- 2026-12-05T08:49:10.154Z · Codex ---
+
+Yes, I’d include a heartbeat, but **send it from the monitored laptop to the basement computer**. The basement computer stays passive. It timestamps and records what arrives over the existing SSH session.
+
+The useful distinction is whether the heartbeat can still arrive when a measurement stalls. Regular five-second samples already show the logger is alive. A small heartbeat sent independently of sensor reads adds value: if samples stop but heartbeats continue, the laptop and backup connection are still working, and attention shifts to the collector. If both stop, the basement log gives you the last confirmed contact, but it can’t distinguish a laptop freeze from an SSH or network failure.
+
+My recommendation is to make it **optional and configurable**, with one short record every **10 seconds** during testing. Use the same SSH session and bounded backup log. That keeps the extra load negligible and preserves the passive design.
+
+--- 2026-12-05T08:50:29.509Z · User ---
+
+agreed, make necessary updates
+
+--- 2026-12-05T08:50:31.772Z · Codex update ---
+
+I’ll add the optional laptop-sent heartbeat to the plan, JSON example, and living handoff. The basement computer will remain a passive receiver.
+
+--- 2026-12-05T08:51:08.826Z · Codex ---
+
+Updated the [engineering plan](/home/cat/Documents/github/Local-Linux-AI-Orchestration/docs/monitoring/HOST_VITALS_MONITOR_ENGINEERING_PLAN.txt), [JSON example](/home/cat/Documents/github/Local-Linux-AI-Orchestration/docs/monitoring/host-vitals-config.example.json), and [living handoff](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/6687f5f36b54d795c2074a42b21f83385d17d1d3/CODEX_HANDOFF_R1_NATIVE_INSTALL.md#side-effort--lightweight-host-monitoring).
+
+When enabled, the laptop sends a heartbeat every **10 seconds** over the existing SSH backup stream, independently of sensor reads. The basement receiver timestamps and stores heartbeats under the same rotation limits as the measurements. The plan includes a test that stalls a sensor read and verifies the heartbeats continue.
+
+Committed as `7027c0f` and merged into local `main` as `dc9d688`. These are design and configuration updates. The monitor has yet to be implemented.
+
+--- 2026-12-05T08:52:28.598Z · User ---
+
+Critique both **AI-Assisted Software Engineering Governance Standard v2.3** and its companion **Software Development Roadmap Planning and Execution Guide v2.3**
+
+--- 2026-12-05T08:52:31.768Z · Codex update ---
+
+I’ll read the two adopted documents and critique each on clarity, testability, and how well it scales from a small diagnostic tool to a release like R1.
+
+--- 2026-12-05T08:53:28.754Z · Codex ---
+
+My assessment: **keep both v2.3 documents, but make the governance standard easier to apply proportionately and make the roadmap guide teach that proportionality with worked examples.** Their strongest shared feature is the distinction between evidence, verification, and acceptance. Their biggest weakness is that the shortest acceptable path for a small, reversible change is hard to find.
+
+I reviewed the two versions pinned by the [adopted Local AI governance index](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/README.md) and considered how they apply to both R1 FAT and the Host Vitals Monitor.
+
+## AI-Assisted Software Engineering Governance Standard v2.3
+
+**What works.** Sections 1.3, 9.2, and 15 establish controls worth keeping. Project authorization, tool permission, and OS authentication are separate. Material test expectations must come from an approved source independent of the implementation. A successful test has a defined scope, and the authority accepting that evidence must be identifiable. These distinctions mattered in R1. The successful same-host restore was useful evidence, and your later approval supplied the authority to use it for FAT under a documented deviation. [Governance Standard v2.3](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/AI_Assisted_Software_Engineering_Governance_Standard_v2_3.odt)
+
+**1. Make tailoring executable.** Section 18.4 permits a small, low-risk project to keep one structured record. Sections 5.1 and 8.1 still ask for a refreshed authority matrix, trace and impact mapping, and a bounded plan before a broad range of changes, including evidence edits. The reader has to infer which existing records can satisfy those requirements and how much to record for a routine change. Add a normative applicability table for routine reversible changes, material changes to a contract or operational boundary, and formal acceptance. For a documentation typo, a source reference and reviewed diff can be enough. Changing where the monitor sends logs warrants a recorded scope decision and a test of the new data path. [Standard §§5.1, 8.1, 18.4](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/AI_Assisted_Software_Engineering_Governance_Standard_v2_3.odt)
+
+**2. Define what counts as independent review in a small team.** Sections 1.2 and 9.2 allow a separate reasoning step, a contract-only agent, an independently authored reference, or trusted examples. That flexibility is useful. The text leaves room for disagreement about when a second review by the same person or agent is sufficient and what makes an oracle material. Add examples and a required review record that identifies the source, who or what derived the expectation, what the reviewer saw, the counterexample checked, and who can accept the result. For the monitor, a reviewer could derive expected rotation behavior from the approved retention settings before seeing the implementation and then challenge it with an oversized record and a full disk. [Standard §§1.2, 9.2](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/AI_Assisted_Software_Engineering_Governance_Standard_v2_3.odt)
+
+**3. Tighten the language around risk and measures.** Section 7.2 names *reversibility* as a factor in deciding where stronger checks belong. State its direction explicitly: the cost or difficulty of reversing an error increases the need for an earlier check. Section 16.1 says all metrics need a numerator and denominator, yet its own table includes simple counts, and operational measurements can be temperatures or durations. Give ratios, counts, and physical measurements their own recording rules. That would make conformance easier to audit without inventing denominators. [Standard §§7.2, 16.1](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/AI_Assisted_Software_Engineering_Governance_Standard_v2_3.odt)
+
+## Software Development Roadmap Planning and Execution Guide v2.3
+
+**What works.** The guide is strongest when it tells a team how to sequence work. Section 5.5 gives practical reasons to split or consolidate increments. Section 8.2 brings the end-to-end user journey forward before isolated components accumulate. Section 9 explicitly supports installation-first FAT and distinguishes readiness, execution, and acceptance. Those instructions help an agent continue evidence-producing work while keeping a formal decision open. [Roadmap Guide v2.3](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/Software_Development_Roadmap_Planning_and_Execution_Guide_v2_3.odt)
+
+**1. Add a fully worked small-project example.** The LBT and Local AI examples show valuable patterns, but both inherit substantial release and assurance work. Section 13.2 lists several planning outputs, and §15 supplies separate templates. An agent could reasonably infer that every effort needs a full set of records. Show how a small diagnostic tool can use one repository document with its outcome, approved boundaries, increments, expected evidence, open decisions, and next action. Add pointers to the full templates where the scope actually warrants them. [Guide §§13.2, 14, 15](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/Software_Development_Roadmap_Planning_and_Execution_Guide_v2_3.odt)
+
+**2. Separate routine checkpoints from transfer packages more explicitly.** Section 12.2 correctly makes handoff conditional, but §12.3’s packet includes a root README, source artifacts, a missing-file register, and integrity manifests. Those are appropriate when another operator must reconstruct the project or verify transferred artifacts. For routine work in the same repository, show when a commit-pinned update to the living record satisfies continuity. The guide should illustrate three cases: checkpoint in the current workspace, transfer between operators or environments, and formal acceptance handoff. [Guide §§12.2–12.5](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/Software_Development_Roadmap_Planning_and_Execution_Guide_v2_3.odt)
+
+**3. Show how to reuse earlier evidence after an approved deviation.** The guide says to carry evidence forward only within the scope it supports. It would be more useful with a completed decision record showing the original criterion, the observed scenario, the exact gap, the owner’s approved deviation, and the resulting case and gate statuses. R1 is a good example: the offline run on the existing Bodhi base and the isolated restore on the same HP could be accepted for their specified FAT purposes while retaining the actual environments and the other open criteria. That example would make it harder to read “approved deviation” as approval of the entire test baseline. [Guide §§8.1, 9, 11.2, 15.6](https://github.com/joeblow42/Local-Linux-AI-Orchestration/blob/950200ea595b2794e2c22a9eb8ba4120ea20bab4/docs/governance/Software_Development_Roadmap_Planning_and_Execution_Guide_v2_3.odt)
+
+**My first revision priority** would be the applicability table in the Standard and a matching one-document example in the Guide. That pairing would reduce unnecessary approval requests and duplicate records while preserving the controls that protect material decisions and release claims.
+
+--- 2026-12-05T08:56:15.085Z · User ---
+
+Update the conversation in the repo that corresponds to this conversation with everything since the conversation was added to the repo.  Tell me if this is not possible.
+
+--- 2026-12-05T08:56:16.936Z · Codex update ---
+
+I’ll check where the archived transcript ends and append the later messages from this chat’s local record.
