@@ -336,7 +336,7 @@ Started the four restored services in private mount and loopback-only network na
 - A truncated copy of the E15 archive was rejected before the restore destination was published. The E15 archive remained intact (F22 negative witness).
 - The local E16 evidence record maps all 26 identities, open coverage and local evidence locations. E13–E15 evidence remains available for review.
 
-Owner decisions remain on the controlled criteria and whether the existing-base offline run and same-HP isolated restore are acceptable deviations from the clean-base and clean-host criteria. Remaining applicable cases, independent review and final owner acceptance are open.
+**Owner approval, December 4, 2026.** Use the witnessed offline installation on the existing Bodhi base and the same-HP isolated restore for FAT as documented deviations from the clean-base and clean-host criteria. Continue E16 without pausing except where a decision is necessary. Exact controlled G-R/G-A and oracle criteria, remaining applicable cases, independent review and final owner acceptance remain open.
 
 ### Closeout and authority boundaries
 
