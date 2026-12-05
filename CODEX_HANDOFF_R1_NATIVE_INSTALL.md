@@ -348,6 +348,16 @@ Started the four restored services in private mount and loopback-only network na
 
 The owner-approved deviations are resolved. Formal acceptance still requires the exact controlled criteria and independent review. Outstanding case dispositions include gateway management and key lifecycle, tool applicability and capability enforcement, interrupted streaming, and normal-runtime egress.
 
+### Side effort — lightweight host monitoring
+
+**December 5, 2026 · Planned.** During the E16 work period, the laptop display went black with a narrow band of corrupted pixels at the top. The owner performed a hard shutdown. The previous boot's logs did not identify the cause. After reboot, R1 started automatically, all four loopback endpoints returned HTTP 200, and all five R1 SQLite databases passed read-only integrity checks.
+
+Add an active, low-overhead sampler for future E16 runs. Start with a five-second interval and append timestamped readings to a bounded local log during testing so recent samples are available after a reboot. Collect CPU utilization and pressure, package temperature and thermal throttling counters where available, memory and I/O pressure, swap activity, and I/O wait. Record test start and stop times so the samples can be compared with the workload. Measure an idle rehearsal baseline with live R1 running, then run one inference workload at a time. Confirm the sampler's own resource use before relying on it during tests.
+
+Use the Linux Benchmark Toolkit's read-only [sensor and CPU counter readers](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/sustained_workloads.py#L39) and [pressure reader](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/core_workloads.py#L61) as references. Keep the sampler independent of benchmark workloads, service configuration, and automated mitigation. If another computer is available, an SSH heartbeat recorded there can show whether the host remains responsive when the display fails. Correlate a recurrence with kernel graphics, thermal, and hardware events and compare the internal panel with an external display if available.
+
+This is a diagnostic side effort alongside E16. LBT source review is complete. Monitoring setup and overhead verification are pending.
+
 ### Closeout and authority boundaries
 
 Write sanitized findings and the evidence index to the project repository under the applicable governance procedure; do not upload raw logs, credentials, chat content, model archives or private backups. Preserve the original and revised handoffs in Git history. Record commit IDs, verify committed content and record any PR or acceptance gate that remains open. Do not change the installer or candidate payloads to accommodate observation, networking or the target. A successful native install with external isolation is not a pristine-OS or physically disconnected-host test; report the residual dependency and observation gaps explicitly. Formal acceptance remains a separate owner disposition, with approved FAT outcomes and R1 restore evidence intact.
