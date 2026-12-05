@@ -356,6 +356,8 @@ Add an active, low-overhead sampler for future E16 runs. Start with a five-secon
 
 Use the Linux Benchmark Toolkit's read-only [sensor and CPU counter readers](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/sustained_workloads.py#L39) and [pressure reader](https://github.com/joeblow42/linux-benchmark-toolkit/blob/main/lbt_g5/core_workloads.py#L61) as references. Keep the sampler independent of benchmark workloads, service configuration, and automated mitigation. If another computer is available, an SSH heartbeat recorded there can show whether the host remains responsive when the display fails. Correlate a recurrence with kernel graphics, thermal, and hardware events and compare the internal panel with an external display if available.
 
+Include graphics and display health in the sampler. This HP uses Intel `i915`. The internal eDP and external HDMI connector states, GPU frequency, and an i915 error-state interface are exposed. Track connector state and sample GPU frequency when readable. Use kernel journal events for GPU hangs, resets, display underruns, and link errors. Read the error state only after an incident and if access allows. Capture graphics events beside host metrics and the external heartbeat. These signals can help locate a fault, but they cannot observe corrupted pixels or rule out a panel or cable fault. Do not poll screenshots or run graphics stress workloads as part of monitoring.
+
 This is a diagnostic side effort alongside E16. LBT source review is complete. Monitoring setup and overhead verification are pending.
 
 ### Closeout and authority boundaries
