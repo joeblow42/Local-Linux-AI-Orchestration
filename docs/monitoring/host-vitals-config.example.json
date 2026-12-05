@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "host": {
+    "label": "HP LocalAI laptop",
+    "metric_groups": ["cpu", "thermal", "memory", "storage", "graphics", "kernel_events"]
+  },
+  "collection": {
+    "interval_seconds": 5,
+    "duration_seconds": 3600,
+    "output_directory": "./host-vitals-results",
+    "sync_interval_seconds": 30,
+    "log_max_bytes": 16777216
+  },
+  "observer": {
+    "enabled": false,
+    "launch_ssh": {
+      "host": null,
+      "username": null,
+      "port": null,
+      "connect_timeout_seconds": 5
+    },
+    "remote_output_directory": null,
+    "remote_log_max_bytes": 4194304,
+    "probe_ssh": {
+      "host": null,
+      "username": null,
+      "port": null,
+      "interval_seconds": 10,
+      "deadline_seconds": 3
+    }
+  }
+}
